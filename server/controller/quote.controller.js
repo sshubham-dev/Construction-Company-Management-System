@@ -11,20 +11,20 @@ const PACKAGES = [
     // 1) RATE ITEMS (these drive calculateQuote)
     items: [
       { label: "Footing", unit: "SQFT", rate: 700 },
-      { label: "Basement (per sqft)", unit: "SQFT", rate: 2000 },
-      { label: "Parking", unit: "SQFT", rate: 1296.18 },
+      { label: "Basement (per sqft)", unit: "SQFT", rate: 2100 },
+      { label: "Parking", unit: "SQFT", rate: 1473.18 },
 
       // MAIN FLOOR WORK
       { label: "Floor (Residential)", unit: "SQFT", rate: 1950 },
-      { label: "Floor (Commercial)", unit: "SQFT", rate: 1500 },
+      { label: "Floor (Commercial)", unit: "SQFT", rate: 1703 },
 
       // HEADROOM & PARAPET
       { label: "Headroom", unit: "SQFT", rate: 1950 },
-      { label: "Parapet Wall", unit: "SQFT", rate: 240},
+      { label: "Parapet Wall", unit: "SQFT", rate: 250},
 
       // WALLS & TANKS
       { label: "Boundary Wall", unit: "SQFT", rate: 400 },
-      { label: "Septic Tank", unit: "CFT", rate: 170 },
+      { label: "Septic Tank", unit: "CFT", rate: 190 },
       { label: "Underground Water Tank", unit: "Ltr", rate: 26 },
     ],
 
@@ -35,7 +35,7 @@ const PACKAGES = [
         title: "Bricks",
         default: { label: "Red Bricks", rateImpact: 0 },
         options: [
-          { label: "AAC Blocks", rateImpact: -40 },
+          { label: "AAC Blocks", rateImpact: -30 },
           { label: "Fly Ash Bricks", rateImpact: -20 },
           { label: "Red Bricks", rateImpact: 0 },
         ],
@@ -66,7 +66,7 @@ const PACKAGES = [
     structure: {
       steel: "TATA Tiscon 550D",
       cement: "ACC F2R/HPC",
-      bricks: "AAC blocks (10 inch exterior, 5 inch interior)",
+      bricks: "Red Bricks (9 inch exterior, 4.5 inch interior)",
       sand: "Brickwork sand & P-sand",
       aggregate: "20mm & 40mm",
       rcc: "M20 Design Mix",
@@ -166,18 +166,18 @@ const PACKAGES = [
     type: "construction",
 
     items: [
-      { label: "Footing", unit: "SQFT", rate: 580 },
-      { label: "Basement (per sqft)", unit: "SQFT", rate: 1750 },
-      { label: "Parking", unit: "SQFT", rate: 1205},
+      { label: "Footing", unit: "SQFT", rate: 600 },
+      { label: "Basement (per sqft)", unit: "SQFT", rate: 1928},
+      { label: "Parking", unit: "SQFT", rate: 1328 },
 
-      { label: "Floor (Residential)", unit: "SQFT", rate: 1723 },
-      { label: "Floor (Commercial)", unit: "SQFT", rate: 1311 },
+      { label: "Floor (Residential)", unit: "SQFT", rate: 1728 },
+      { label: "Floor (Commercial)", unit: "SQFT", rate: 1437 },
 
-      { label: "Headroom", unit: "SQFT", rate: 1723 },
-      { label: "Parapet Wall", unit: "SQFT", rate: 220 },
+      { label: "Headroom", unit: "SQFT", rate: 1728 },
+      { label: "Parapet Wall", unit: "SQFT", rate: 235 },
 
-      { label: "Boundary Wall", unit: "SQFT", rate: 350 },
-      { label: "Septic Tank", unit: "CFT", rate: 170 },
+      { label: "Boundary Wall", unit: "SQFT", rate: 400 },
+      { label: "Septic Tank", unit: "CFT", rate: 180 },
       { label: "Underground Water Tank", unit: "Ltr", rate: 24 },
     ],
 
@@ -187,9 +187,9 @@ const PACKAGES = [
         title: "Bricks",
         default: { label: "AAC Blocks", rateImpact: 0 },
         options: [
-          { label: "Fly Ash Bricks", rateImpact: 0 },
+          { label: "Fly Ash Bricks", rateImpact: 0, },
           { label: "AAC Blocks", rateImpact: 0 },
-          { label: "Red Bricks", rateImpact: 35 },
+          { label: "Red Bricks", rateImpact: 40 },
         ],
       },
       {
@@ -213,7 +213,7 @@ const PACKAGES = [
     structure: {
       steel: "Rungta / Mongia",
       cement: "Bangur / Shree",
-      bricks: "Fly Ash / Red Bricks",
+      bricks: "Fly Ash / AAC Block",
       sand: "Brickwork sand & P-sand",
       aggregate: "20mm & 40mm",
       rcc: "M20 Design Mix",

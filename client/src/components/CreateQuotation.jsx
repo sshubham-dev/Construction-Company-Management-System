@@ -8,7 +8,7 @@ import {
   FiSave,
   FiEdit3,
 } from "react-icons/fi";
-
+import toast from "react-hot-toast";
 /**
  * CreateQuotation (Option B: modular & cleaned)
  *
@@ -36,10 +36,10 @@ const CreateQuotation = ({
   const [leadSnapshot, setLeadSnapshot] = useState({
     leadId: "",
     name: "",
-    phone: "",
-    city: "",
-    service: "",
-    address: "",
+    contact: { phoneNo: "", whatsapp: "" },
+    location: { address: "", city: "" },
+    requirement: { service: "" },
+    source: "marketing",
   });
   const [packageSnapshot, setPackageSnapshot] = useState({
     _id: "",
@@ -96,9 +96,13 @@ const CreateQuotation = ({
     septic: false,
     ugwt: false,
   });
+  const [loading, setLoading] = useState(false);
   // header map
   const headerMap = {
-    start: { title: "Client Details", subtitle: "घर आपका, जिम्मेदारी हमारी" },
+    start: {
+      title: "Client Details",
+      subtitle: "अपनी संपर्क जानकारी दर्ज करें",
+    },
     input: {
       title: "Building Requirements",
       subtitle: "अपने घर की जानकारी दर्ज करें",
@@ -134,7 +138,7 @@ const CreateQuotation = ({
           setActivePackageLocal(first);
           setPackageSnapshot((p) => ({ ...p, ...first }));
           setRatesEditing(
-            (first.items || []).map((it, idx) => ({ ...it, _localId: idx }))
+            (first.items || []).map((it, idx) => ({ ...it, _localId: idx })),
           );
         }
       } catch (e) {
@@ -356,12 +360,12 @@ const CreateQuotation = ({
         const found = (ratesEditing || []).find((r) =>
           String(r.label || "")
             .toLowerCase()
-            .includes("brick")
+            .includes("brick"),
         );
         return found ? Number(found.rateImpact || 40) : 0;
       }
       const chosen = (bricksOpt.options || []).find(
-        (o) => o.label === brickLabel
+        (o) => o.label === brickLabel,
       );
       return chosen ? Number(chosen.rateImpact || 40) : 0;
     })();
@@ -403,7 +407,7 @@ const CreateQuotation = ({
     try {
       const res = await axios.post(
         "/api/v1/calculator/quote/calculate",
-        payload
+        payload,
       );
       if (res && res.data) {
         const d = res.data;
@@ -420,7 +424,7 @@ const CreateQuotation = ({
             gstAmount: 0,
             total: 0,
             gstIncluded: gstEnabled,
-          }
+          },
         );
         setDurationInMonths(d.durationInMonths || 0);
         setStep("quote");
@@ -430,7 +434,7 @@ const CreateQuotation = ({
     } catch (err) {
       console.warn(
         "Calculate API failed, trying local fallback:",
-        err?.message || err
+        err?.message || err,
       );
       // Local fallback (simple): attempt to compute minimal totals from ratesEditing
     } finally {
@@ -445,7 +449,7 @@ const CreateQuotation = ({
     setActivePackageLocal(pkg);
     setPackageSnapshot((p) => ({ ...p, ...pkg }));
     setRatesEditing(
-      (pkg.items || []).map((it, idx) => ({ ...it, _localId: idx }))
+      (pkg.items || []).map((it, idx) => ({ ...it, _localId: idx })),
     );
     setStep("ratesEditor");
   }
@@ -466,7 +470,7 @@ const CreateQuotation = ({
       };
       // update local packages and active
       setPackages((prev) =>
-        prev.map((p) => (p._id === updated._id ? updated : p))
+        prev.map((p) => (p._id === updated._id ? updated : p)),
       );
       setActivePackageLocal(updated);
       setPackageSnapshot((p) => ({ ...p, ...updated }));
@@ -479,6 +483,21 @@ const CreateQuotation = ({
       alert("Failed to save package");
     }
   }
+  // --------- input change handler ----------
+  const handleSubmit = async () => {
+    setLoading(true);
+    try {
+      const res = await axios.post("/api/v1/lead", leadSnapshot);
+      console.log("Lead created:", res.data);
+      toast.success("Lead created");
+      setStep("input");
+    } catch (err) {
+      toast.error("Error saving lead");
+      console.log(err);
+    }
+    setLoading(false);
+  };
+
   // ---------- lead select ----------
   function handleLeadSelect(leadId) {
     setSelectedLead(leadId);
@@ -488,19 +507,22 @@ const CreateQuotation = ({
       setLeadSnapshot({
         leadId: l._id,
         name: l.name || "",
-        phone: l?.contact?.phoneNo || "",
-        city: l.location?.city || l?.city || "",
-        service: l?.requirement?.service || "",
-        address: l.location?.address || l?.address || "",
+        contact: { phoneNo: l?.contact?.phoneNo || "", whatsapp: l?.contact?.whatsapp || "" },
+        location: {
+          address: l.location?.address || l?.address || "",
+          city: l.location?.city || l?.city || "",
+        },
+        requirement: { service: l?.requirement?.service || "" },
+        source: "website",
       });
     } else {
       setLeadSnapshot({
         leadId: "",
         name: "",
-        phone: "",
-        city: "",
-        service: "",
-        address: "",
+        contact: { phoneNo: "", whatsapp: "" },
+        location: { address: "", city: "" },
+        requirement: { service: "" },
+        source: "website",
       });
     }
   }
@@ -511,7 +533,7 @@ const CreateQuotation = ({
       if (action !== "draft") {
         if (
           !window.confirm(
-            "No calculated work lines found. Do you want to save anyway?"
+            "No calculated work lines found. Do you want to save anyway?",
           )
         )
           return;
@@ -592,7 +614,9 @@ const CreateQuotation = ({
       const res = await axios.post("/api/v1/calculator/quote", serverPayload);
       if (res && res.data) {
         alert(
-          action === "send" ? "Quote saved and sent." : "Quote saved on server."
+          action === "send"
+            ? "Quote saved and sent."
+            : "Quote saved on server.",
         );
         onSave(res.data);
         onClose();
@@ -604,7 +628,7 @@ const CreateQuotation = ({
     } catch (err) {
       console.warn(
         "Failed to save on server, saving locally.",
-        err?.message || err
+        err?.message || err,
       );
       onSave(payload);
       alert("Backend not available. Quote saved locally.");
@@ -690,11 +714,31 @@ const CreateQuotation = ({
                     <input
                       className="w-full border rounded-lg p-3 mt-1"
                       placeholder="Phone"
-                      value={leadSnapshot.phone}
+                      required
+                      value={
+                        leadSnapshot.contact?.phoneNo ||
+                        leadSnapshot.phone ||
+                        ""
+                      }
                       onChange={(e) =>
                         setLeadSnapshot((s) => ({
                           ...s,
-                          phone: e.target.value,
+                          contact: { ...s.contact, phoneNo: e.target.value },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-semibold">WhatsApp</label>
+                    <input
+                      className="w-full border rounded-lg p-3 mt-1"
+                      placeholder="WhatsApp"
+                      required
+                      value={leadSnapshot.contact?.whatsapp}
+                      onChange={(e) =>
+                        setLeadSnapshot((s) => ({
+                          ...s,
+                          contact: { ...s.contact, whatsapp: e.target.value },
                         }))
                       }
                     />
@@ -704,9 +748,15 @@ const CreateQuotation = ({
                     <input
                       className="w-full border rounded-lg p-3 mt-1"
                       placeholder="City"
-                      value={leadSnapshot.city}
+                      required
+                      value={
+                        leadSnapshot.location?.city || leadSnapshot.city || ""
+                      }
                       onChange={(e) =>
-                        setLeadSnapshot((s) => ({ ...s, city: e.target.value }))
+                        setLeadSnapshot((s) => ({
+                          ...s,
+                          location: { ...s.location, city: e.target.value },
+                        }))
                       }
                     />
                   </div>
@@ -714,11 +764,19 @@ const CreateQuotation = ({
                     <label className="text-sm font-semibold">Service</label>
                     <select
                       className="w-full border rounded-lg p-3 mt-1"
-                      value={leadSnapshot.service || ""}
+                      required
+                      value={
+                        leadSnapshot.requirement?.service ||
+                        leadSnapshot.service ||
+                        ""
+                      }
                       onChange={(e) =>
                         setLeadSnapshot((s) => ({
                           ...s,
-                          service: e.target.value,
+                          requirement: {
+                            ...s.requirement,
+                            service: e.target.value,
+                          },
                         }))
                       }
                     >
@@ -732,9 +790,10 @@ const CreateQuotation = ({
 
               <button
                 className="w-full bg-green-600 text-white py-3 rounded-lg font-semibold"
-                onClick={() => setStep("input")}
+                onClick={() => handleSubmit()}
+                disabled={loading}
               >
-                Let's Get Started
+                {loading ? "Saving..." : "Let's Get Started"}
               </button>
             </div>
           )}
@@ -756,7 +815,7 @@ const CreateQuotation = ({
                     ((pkg && pkg.items) || []).map((it, idx) => ({
                       ...it,
                       _localId: idx,
-                    }))
+                    })),
                   );
                 }}
               >
@@ -1046,7 +1105,7 @@ const CreateQuotation = ({
                         <div className="pr-1 text-xs text-gray-600 mt-1">
                           {derived.parapet.rft
                             ? `${derived.parapet.rft.toFixed(
-                                2
+                                2,
                               )} RFT → ${derived.parapet.sqft.toFixed(2)} sqft`
                             : "—"}
                         </div>
@@ -1312,7 +1371,7 @@ const CreateQuotation = ({
                       ((pkg && pkg.items) || []).map((it, idx) => ({
                         ...it,
                         _localId: idx,
-                      }))
+                      })),
                     );
                   }}
                 >
@@ -1339,7 +1398,7 @@ const CreateQuotation = ({
                   onChange={(e) => {
                     const v = e.target.value;
                     setActivePackageLocal((prev) =>
-                      prev ? { ...prev, brickType: v } : prev
+                      prev ? { ...prev, brickType: v } : prev,
                     );
                     setPackageSnapshot((p) => ({ ...p, brickType: v }));
                     setInputs((i) => ({
@@ -1501,7 +1560,7 @@ const CreateQuotation = ({
                   <span>
                     ₹
                     {Number(
-                      totals.subtotal || totals.total || 0
+                      totals.subtotal || totals.total || 0,
                     ).toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -1515,7 +1574,7 @@ const CreateQuotation = ({
                   <span className="text-sm font-semibold text-gray-800">
                     ₹
                     {Number(
-                      totals.gstAmount || (totals.subtotal || 0) * 0.18
+                      totals.gstAmount || (totals.subtotal || 0) * 0.18,
                     ).toLocaleString("en-IN")}
                   </span>
                 )}
@@ -1527,7 +1586,7 @@ const CreateQuotation = ({
                   <span>
                     ₹
                     {Number(
-                      totals.total || (totals.subtotal || 0) * 1.18
+                      totals.total || (totals.subtotal || 0) * 1.18,
                     ).toLocaleString("en-IN")}
                   </span>
                 </div>

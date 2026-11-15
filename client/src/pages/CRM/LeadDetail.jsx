@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import toast from "react-hot-toast";
 import Modal from "../../components/Modal";
@@ -8,7 +8,7 @@ import CreateLead from "../../components/CreateLead.jsx";
 
 export default function LeadDetail() {
   const { id } = useParams();
-
+const navigate = useNavigate();
   const [lead, setLead] = useState(null);
   const [activeTab, setActiveTab] = useState("info");
   const [editId, setEditId] = useState(null);
@@ -37,6 +37,18 @@ export default function LeadDetail() {
     }));
 
     toast.success("Follow-up added");
+  };
+
+  const handledeleteLead = async (delId) => {
+    try {
+      await axios.delete(`/api/v1/lead/${delId}`);
+      toast.success("Lead deleted successfully");
+      // Redirect or update the UI as needed after deletion
+      navigate("/crm/leads");
+    } catch (err) {
+      console.log(err);
+      toast.error("Failed to delete lead");
+    }
   };
 
   const openFollowUpModal = () => {
@@ -186,6 +198,13 @@ export default function LeadDetail() {
             className="text-blue-600 text-md w-full p-2 divide-y bg-white rounded shadow"
           >
             Edit
+          </button>
+
+          <button
+            onClick={() => handledeleteLead(lead._id)}
+            className="text-red-600 text-md w-full p-2 divide-y bg-white rounded shadow"
+          >
+            Delete
           </button>
         </div>
       )}
