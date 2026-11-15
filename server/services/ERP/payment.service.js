@@ -137,6 +137,7 @@ async function getAllPayments(query) {
 async function getPaymentById(id) {
   const voucher = await Voucher.findById(id)
     .populate("entries.ledgerId")
+    .populate("costCenterId")
 
   if (!voucher) {
     throw new Error("Voucher not found");
@@ -153,7 +154,7 @@ async function getPayment(id) {
     .populate("companyId", "name")
     .populate("createdBy", "userName")
     .populate("postedBy", "userName")
-    .populate("costCenterId", "name")
+    .populate("costCenterId")
     .lean();
 
   if (!voucher) {

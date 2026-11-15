@@ -255,7 +255,7 @@ const convertToUser = async (id, role, password, status) => {
         break;
 
       case "Supplier":
-        supplier = await Supplier.findById(id);
+        const supplier = await Supplier.findById(id);
         if (!supplier) {
           return "Supplier not found";
         }

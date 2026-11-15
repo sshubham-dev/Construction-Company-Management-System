@@ -68,6 +68,7 @@ async function getVouchers(type, query) {
   const [data, total] = await Promise.all([
     Voucher.find(filter)
       .populate("entries.ledgerId")
+      .populate("costCenterId")
       .sort({ date: -1 })
       .skip(skip)
       .limit(Number(limit)),
