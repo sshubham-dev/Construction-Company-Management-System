@@ -116,7 +116,7 @@ const deactivateBusinessUnit = async (req, res) => {
   const bu = await BusinessUnit.findByIdAndUpdate(
     req.params.id,
     { isActive: false },
-    { new: true }
+    { returnDocument: 'after' }
   );
   res.json(bu);
 };

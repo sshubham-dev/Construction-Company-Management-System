@@ -19,6 +19,9 @@ const CreateStockItem = ({ onClose, editId }) => {
     name: "",
     code: "",
     description: "",
+    defaultPurchaseRate: 0,
+    minimumLevel: 0,
+    maximumLevel: 0,
 
     // Classification
     groupId: "",
@@ -46,12 +49,7 @@ const CreateStockItem = ({ onClose, editId }) => {
     expiryApplicable: false,
 
     // Stock Control
-    minimumLevel: 0,
     reorderLevel: 0,
-    maximumLevel: 0,
-
-    // Purchase
-    defaultPurchaseRate: 0,
 
     // Additional
     brand: "",
@@ -59,7 +57,7 @@ const CreateStockItem = ({ onClose, editId }) => {
 
     isActive: true,
   });
-  console.log(isEdit)
+  console.log(isEdit);
   /* =========================
      LOAD MASTERS
   ========================== */
@@ -260,6 +258,7 @@ const CreateStockItem = ({ onClose, editId }) => {
       onClose();
     } catch (err) {
       toast.error(err.response?.data?.message || "Save failed");
+      console.error(err);
     } finally {
       setLoading(false);
     }
@@ -300,15 +299,25 @@ const CreateStockItem = ({ onClose, editId }) => {
               onChange={handleChange}
               placeholder="UTC-001"
             />
+
+            <Input
+              label="Purchase Rate"
+              type="number"
+              value={form.defaultPurchaseRate}
+              onChange={(e) =>
+                handleNumber("defaultPurchaseRate", e.target.value)
+              }
+              placeholder="0"
+            />
           </div>
 
-          <Textarea
+          {/* <Textarea
             label="Description"
             name="description"
             value={form.description}
             onChange={handleChange}
             placeholder="Optional notes"
-          />
+          /> */}
         </Section>
 
         {/* CLASSIFICATION */}
@@ -407,7 +416,7 @@ const CreateStockItem = ({ onClose, editId }) => {
               >
                 <option value="STORE_STOCK">STORE_STOCK</option>
 
-                <option value="DIRECT_PROCUREMENT">DIRECT_PROCUREMENT</option>
+                <option value="DIRECT_PROCUREMENT">DIRECT_PURCHASE</option>
 
                 <option value="BOTH">Asset</option>
               </select>
@@ -544,58 +553,72 @@ const CreateStockItem = ({ onClose, editId }) => {
         </Section>
 
         {form.itemType !== "SERVICE" && (
-          <Section title="Inventory Behaviour">
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              <Toggle
-                label="Affects Inventory"
-                checked={form.affectsInventory}
-                name="affectsInventory"
-                onChange={handleChange}
-              />
+          <div className="space-y-4">
+            <Section title="Inventory Behaviour">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <Toggle
+                  label="Affects Inventory"
+                  checked={form.affectsInventory}
+                  name="affectsInventory"
+                  onChange={handleChange}
+                />
 
-              <Toggle
-                label="Allow Negative Stock"
-                checked={form.allowNegativeStock}
-                name="allowNegativeStock"
-                onChange={handleChange}
-              />
+                <Toggle
+                  label="Allow Negative Stock"
+                  checked={form.allowNegativeStock}
+                  name="allowNegativeStock"
+                  onChange={handleChange}
+                />
 
-              <Toggle
-                label="Track Batch"
-                checked={form.trackBatch}
-                name="trackBatch"
-                onChange={handleChange}
-              />
+                <Toggle
+                  label="Track Batch"
+                  checked={form.trackBatch}
+                  name="trackBatch"
+                  onChange={handleChange}
+                />
 
-              <Toggle
-                label="Track Serial Number"
-                checked={form.trackSerialNo}
-                name="trackSerialNo"
-                onChange={handleChange}
-              />
+                <Toggle
+                  label="Track Serial Number"
+                  checked={form.trackSerialNo}
+                  name="trackSerialNo"
+                  onChange={handleChange}
+                />
 
-              <Toggle
-                label="Expiry Applicable"
-                checked={form.expiryApplicable}
-                name="expiryApplicable"
-                onChange={handleChange}
-              />
-            </div>
-          </Section>
+                <Toggle
+                  label="Expiry Applicable"
+                  checked={form.expiryApplicable}
+                  name="expiryApplicable"
+                  onChange={handleChange}
+                />
+              </div>
+            </Section>
+            {form.affectsInventory && (
+              <Section title="Stock Control">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Input
+                    label="Minimum Quantity"
+                    type="number"
+                    value={form.minimumLevel}
+                    onChange={(e) =>
+                      handleNumber("minimumLevel", e.target.value)
+                    }
+                    placeholder="0"
+                  />
+
+                  <Input
+                    label="Maximum Quantity"
+                    type="number"
+                    value={form.maximumLevel}
+                    onChange={(e) =>
+                      handleNumber("maximumLevel", e.target.value)
+                    }
+                    placeholder="0"
+                  />
+                </div>
+              </Section>
+            )}
+          </div>
         )}
-
-        {/* PURCHASE */}
-        <Section title="Purchase Information">
-          <Input
-            label="Default Purchase Rate"
-            type="number"
-            value={form.defaultPurchaseRate}
-            onChange={(e) =>
-              handleNumber("defaultPurchaseRate", e.target.value)
-            }
-            placeholder="0"
-          />
-        </Section>
 
         {/* OPTIONAL */}
         <Section title="Additional Details">

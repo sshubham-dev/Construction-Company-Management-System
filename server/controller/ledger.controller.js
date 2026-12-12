@@ -151,7 +151,7 @@ const mapLedger = async (req, res) => {
 
     await RefModel.findByIdAndUpdate(referenceId, {
       ledger: ledger._id,
-    });
+    }, { returnDocument: 'after' });
 
     ledger.referenceType = referenceType;
     ledger.referenceId = referenceId;

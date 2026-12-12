@@ -17,11 +17,11 @@ const getCostCenters = async (query) => {
 };
 
 const updateCostCenter = async (id, data) => {
-  return await CostCenter.findByIdAndUpdate(id, data);
+  return await CostCenter.findByIdAndUpdate(id, data, { returnDocument: 'after' });
 };
 
 const deleteCostCenter = async (id) => {
-  return await CostCenter.findByIdAndUpdate(id, { isActive: false });
+  return await CostCenter.findByIdAndUpdate(id, { isActive: false }, { returnDocument: 'after' });
 };
 
 // ✅

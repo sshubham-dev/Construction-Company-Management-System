@@ -39,7 +39,7 @@ const getSaleById = async (req, res) => {
 // Update a sale
 const updateSale = async (req, res) => {
   try {
-    const sale = await Sales.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const sale = await Sales.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
     if (!sale) return res.status(404).json({ message: 'Sale not found' });
     res.status(200).json(sale);
   } catch (error) {

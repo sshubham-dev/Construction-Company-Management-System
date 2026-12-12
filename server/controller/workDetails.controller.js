@@ -313,7 +313,7 @@ const updateWorkDetailFromExcel = async (req, res) => {
     const updated = await WorkDetails.findByIdAndUpdate(
       id,
       { description },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     // Delete uploaded file

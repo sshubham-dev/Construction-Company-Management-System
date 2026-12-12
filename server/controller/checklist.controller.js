@@ -243,7 +243,7 @@ const updateChecklist = async (req, res) => {
           observation,
         },
       },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!checklist) {
       return res.status(404).json({ message: "Checklist not found" });

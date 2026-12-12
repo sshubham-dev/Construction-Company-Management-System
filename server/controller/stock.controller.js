@@ -353,6 +353,9 @@ const createStockItem = async (req, res) => {
       name,
       code,
       description,
+      defaultPurchaseRate,
+      minimumLevel,
+      maximumLevel,
 
       // Classification
       groupId,
@@ -380,12 +383,7 @@ const createStockItem = async (req, res) => {
       expiryApplicable,
 
       // Stock Control
-      minimumLevel,
       reorderLevel,
-      maximumLevel,
-
-      // Purchase
-      defaultPurchaseRate,
 
       // Additional
       brand,
@@ -397,16 +395,14 @@ const createStockItem = async (req, res) => {
     if (!purchaseLedgerId)
       return res.status(400).json({ message: "Purchase Ledger is required." });
 
-    if (!salesLedgerId)
-      return res.status(400).json({ message: "Sales Ledger is required." });
-
     if (
-      itemType !== "SERVICE" &&
+      affectsInventory === "True" &&
       !inventoryLedgerId
-    )
+    ) {
       return res.status(400).json({
         message: "Inventory Ledger is required.",
       });
+    }
 
     // if (
     //   itemType !== "SERVICE" &&
@@ -421,6 +417,11 @@ const createStockItem = async (req, res) => {
       name: name?.trim(),
       code: code?.trim().toUpperCase(),
       description,
+      defaultPurchaseRate,
+      minimumLevel:
+        itemType === "SERVICE" ? 0 : minimumLevel,
+      maximumLevel:
+        itemType === "SERVICE" ? 0 : maximumLevel,
 
       // Classification
       groupId,
@@ -455,15 +456,12 @@ const createStockItem = async (req, res) => {
         itemType === "SERVICE" ? false : expiryApplicable,
 
       // Stock Control
-      minimumLevel:
-        itemType === "SERVICE" ? 0 : minimumLevel,
       reorderLevel:
         itemType === "SERVICE" ? 0 : reorderLevel,
-      maximumLevel:
-        itemType === "SERVICE" ? 0 : maximumLevel,
+
 
       // Purchase
-      defaultPurchaseRate,
+
 
       // Additional
       brand,
@@ -554,6 +552,9 @@ const updateStockItem = async (req, res) => {
       name,
       code,
       description,
+      defaultPurchaseRate,
+      minimumLevel,
+      maximumLevel,
 
       // Classification
       groupId,
@@ -581,12 +582,7 @@ const updateStockItem = async (req, res) => {
       expiryApplicable,
 
       // Stock Control
-      minimumLevel,
       reorderLevel,
-      maximumLevel,
-
-      // Purchase
-      defaultPurchaseRate,
 
       // Additional
       brand,
@@ -638,6 +634,11 @@ const updateStockItem = async (req, res) => {
     item.name = name?.trim();
     item.code = code?.trim().toUpperCase();
     item.description = description;
+    item.minimumLevel =
+      itemType === "SERVICE" ? 0 : minimumLevel;
+    item.maximumLevel =
+      itemType === "SERVICE" ? 0 : maximumLevel;
+    item.defaultPurchaseRate = defaultPurchaseRate;
 
     /* =========================
        CLASSIFICATION
@@ -703,20 +704,8 @@ const updateStockItem = async (req, res) => {
        STOCK CONTROL
     ========================= */
 
-    item.minimumLevel =
-      itemType === "SERVICE" ? 0 : minimumLevel;
-
     item.reorderLevel =
       itemType === "SERVICE" ? 0 : reorderLevel;
-
-    item.maximumLevel =
-      itemType === "SERVICE" ? 0 : maximumLevel;
-
-    /* =========================
-       PURCHASE
-    ========================= */
-
-    item.defaultPurchaseRate = defaultPurchaseRate;
 
     /* =========================
        ADDITIONAL

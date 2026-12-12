@@ -373,7 +373,7 @@ const logout = async (req, res) => {
       },
     },
     {
-      new: true,
+      returnDocument: 'after',
     },
   );
   const options = {

@@ -89,7 +89,7 @@ const getLeadById = async (req, res) => {
 // Update a lead by ID
 const updateLead = async (req, res) => {
   try {
-    const lead = await Lead.findByIdAndUpdate(req.params.id, req.body, {
+    const lead = await Lead.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after',
       runValidators: true,
     });
     if (!lead) {

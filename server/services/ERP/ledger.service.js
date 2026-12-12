@@ -180,7 +180,7 @@ const updateLedger = async (id, data) => {
     }
   });
 
-  return await Ledger.findByIdAndUpdate(id, updates);
+  return await Ledger.findByIdAndUpdate(id, updates, {returnDocument: 'after'});
 };
 
 
@@ -206,7 +206,7 @@ const mapLedger = async (ledger, referenceType, referenceId) => {
 
   await Model.findByIdAndUpdate(referenceId, {
     ledger: ledger._id,
-  });
+  }, {returnDocument: 'after'});
 };
 
 module.exports = {

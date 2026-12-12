@@ -377,7 +377,8 @@ const rejectCollection = async (req, res) => {
 
   await Collection.findByIdAndUpdate(id, {
     status: "rejected",
-  });
+  },
+  { returnDocument: 'after' });
 
   res.json({ message: "Rejected" });
 };

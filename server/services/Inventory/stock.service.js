@@ -185,7 +185,7 @@ async function applyStockTransaction(payload, session) {
         $inc: { quantity: -quantity },
         $set: { lastTransactionAt: new Date() },
       },
-      { new: true, session }
+      {returnDocument: "after", session }
     );
 
     if (!fromStock) {

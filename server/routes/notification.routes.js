@@ -47,7 +47,7 @@ Notification.put("/mark-all-read", userAuth, async (req, res) => {
     const user = await User.findByIdAndUpdate(
       userId,
       { $set: { "notification.$[].isRead": true } }, // Update all array items
-      { new: true },
+      { returnDocument: 'after' },
     );
 
     if (!user) {
@@ -72,7 +72,7 @@ Notification.put("/mark-read/:id", userAuth, async (req, res) => {
     const user = await User.findOneAndUpdate(
       { _id: userId, "notification._id": id },
       { $set: { "notification.$.isRead": true } },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (!user) {

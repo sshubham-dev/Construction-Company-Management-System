@@ -22,7 +22,7 @@ const getCompanyById = async (id) => {
 
 // ✅
 const updateCompany = async (id, data) => {
-  const company = await Company.findByIdAndUpdate(id, data);
+  const company = await Company.findByIdAndUpdate(id, data, { returnDocument: 'after' });
   // 🔥 auto create COA
   await createDefaultCOA(company._id);
 
@@ -30,7 +30,7 @@ const updateCompany = async (id, data) => {
 };
 
 const deleteCompany = async (id) => {
-  return await Company.findByIdAndUpdate(id, { isActive: false });
+  return await Company.findByIdAndUpdate(id, { isActive: false }, { returnDocument: 'after' });
 };
 
 module.exports = {

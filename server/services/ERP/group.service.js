@@ -40,7 +40,7 @@ const updateGroup = async (id, data) => {
       id,
       { $set: data }, // ✅ dynamic update
       {
-        new: true, // return updated document
+        returnDocument: 'after', // return updated document
         runValidators: true, // enforce schema rules
       },
     );

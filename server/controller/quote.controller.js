@@ -1210,7 +1210,7 @@ const getQuotationById = async (req, res) => {
 const updateQuotation = async (req, res) => {
   try {
     const updated = await Quote.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
+      returnDocument: 'after',
     });
     res.json(updated);
   } catch (err) {
@@ -1240,7 +1240,7 @@ const createOrUpdateRate = async (req, res) => {
     const updated = await Rate.findOneAndUpdate(
       { packageType },
       { packageType, items, updatedBy: req.user._id },
-      { new: true, upsert: true }
+      { returnDocument: "after", upsert: true }
     );
     res.json(updated);
   } catch (err) {

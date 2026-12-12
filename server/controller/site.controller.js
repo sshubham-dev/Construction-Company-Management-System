@@ -499,7 +499,7 @@ const assignSiteToUsers = async (site, incharge, supervisor) => {
       if (!alreadyAssigned) {
         await User.findByIdAndUpdate(userId, {
           $push: { site: { id: site._id, name: site.name } },
-        });
+        }, { returnDocument: 'after' });
         console.log(`✅ Assigned site '${site.name}' to ${user.userName}`);
       } else {
         console.log(

@@ -72,6 +72,11 @@ const stockItemSchema = new mongoose.Schema(
     /* ======================
        BASIC INFO
     ====================== */
+    image: {
+      secure_url: String,
+      public_id: String,
+    },
+    
     name: {
       type: String,
       required: true,
@@ -87,6 +92,22 @@ const stockItemSchema = new mongoose.Schema(
     },
 
     description: String,
+
+    defaultPurchaseRate: {
+      type: Number,
+      default: 0,
+      required: true,
+    },
+
+    minimumLevel: {
+      type: Number,
+      default: 0,
+    },
+
+    maximumLevel: {
+      type: Number,
+      default: 0,
+    },
 
     /* ======================
        CLASSIFICATION
@@ -143,69 +164,62 @@ const stockItemSchema = new mongoose.Schema(
        ACCOUNTING
     ====================== */
 
-      purchaseLedgerId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Ledger",
-        default: null,
-      }, // Used by Purchase Voucher
+    purchaseLedgerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Ledger",
+      default: null,
+    }, // Used by Purchase Voucher
 
-      salesLedgerId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Ledger",
-        default: null,
-      }, // Used by Sales Voucher
+    salesLedgerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Ledger",
+      default: null,
+    }, // Used by Sales Voucher
 
-      inventoryLedgerId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Ledger",
-        default: null,
-      }, // Asset ledger for stock valuation
+    inventoryLedgerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Ledger",
+      default: null,
+    }, // Asset ledger for stock valuation
 
-      issueLedgerId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Ledger",
-        default: null,
-      }, // Project/Site material issue expense
+    issueLedgerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Ledger",
+      default: null,
+    }, // Project/Site material issue expense
 
 
     /* ======================
        INVENTORY
     ====================== */
 
-      affectsInventory: {
-        type: Boolean,
-        default: false,
-      },
-      allowNegativeStock: {
-        type: Boolean,
-        default: false,
-      },
-      trackSerialNo: {
-        type: Boolean,
-        default: false,
-      },
-      trackBatch: {
-        type: Boolean,
-        default: false,
-      },
-      expiryApplicable: {
-        type: Boolean,
-        default: false,
-      },
+    affectsInventory: {
+      type: Boolean,
+      default: false,
+    },
+    allowNegativeStock: {
+      type: Boolean,
+      default: false,
+    },
+    trackSerialNo: {
+      type: Boolean,
+      default: false,
+    },
+    trackBatch: {
+      type: Boolean,
+      default: false,
+    },
+    expiryApplicable: {
+      type: Boolean,
+      default: false,
+    },
 
-
-      minimumLevel: Number,
-      reorderLevel: Number,
-      maximumLevel: Number,
-
+    reorderLevel: Number,
 
     /* ======================
        DEFAULTS (NOT DYNAMIC)
     ====================== */
-    defaultPurchaseRate: {
-      type: Number,
-      default: 0,
-    },
+
 
     /* ======================
        OPTIONAL METADATA

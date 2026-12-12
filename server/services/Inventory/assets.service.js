@@ -166,7 +166,7 @@ async function completeMaintenance(id) {
 
   await Asset.findByIdAndUpdate(record.assetId, {
     status: "AVAILABLE",
-  });
+  }, { returnDocument: 'after' });
 
   return record;
 };

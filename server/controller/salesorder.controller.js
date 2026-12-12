@@ -40,7 +40,7 @@ const updateSalesOrder = async (req, res) => {
         const updatedSalesOrder = await SalesOrder.findByIdAndUpdate(
             req.params.id,
             req.body,
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         );
         if (!updatedSalesOrder) {
             return res.status(404).json({ message: 'Sales order not found' });

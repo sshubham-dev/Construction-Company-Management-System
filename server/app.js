@@ -89,6 +89,12 @@ const corsOptions = {
   // exposedHeaders: ['set-cookie', 'Content-Range', 'X-Content-Range', 'Authorization'],
 };
 
+// app.use((req, res, next) => {
+//   console.log("REQUEST RECEIVED:", req.method, req.url);
+//   console.log("ORIGIN:", req.headers.origin);
+//   next();
+// });
+
 app.use(cors(corsOptions));
 // app.use((req, res, next) => {
 //   res.header('Access-Control-Allow-Origin', 'https://bhuvi-manager.onrender.com');
