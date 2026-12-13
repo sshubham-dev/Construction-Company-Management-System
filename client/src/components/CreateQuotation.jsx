@@ -38,7 +38,7 @@ const CreateQuotation = ({
     name: "",
     contact: { phoneNo: "", whatsapp: "" },
     location: { address: "", city: "" },
-    requirement: { service: "" },
+    requirement: { service: "Construction" },
     source: "marketing",
   });
   const [packageSnapshot, setPackageSnapshot] = useState({
@@ -759,31 +759,6 @@ const CreateQuotation = ({
                         }))
                       }
                     />
-                  </div>
-                  <div>
-                    <label className="text-sm font-semibold">Service</label>
-                    <select
-                      className="w-full border rounded-lg p-3 mt-1"
-                      required
-                      value={
-                        leadSnapshot.requirement?.service ||
-                        leadSnapshot.service ||
-                        ""
-                      }
-                      onChange={(e) =>
-                        setLeadSnapshot((s) => ({
-                          ...s,
-                          requirement: {
-                            ...s.requirement,
-                            service: e.target.value,
-                          },
-                        }))
-                      }
-                    >
-                      <option value="">Select Service</option>
-                      <option value="Construction">Construction</option>
-                      <option value="Design">Design</option>
-                    </select>
                   </div>
                 </>
               )}

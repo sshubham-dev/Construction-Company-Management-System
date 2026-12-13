@@ -7,11 +7,11 @@ const Quotation = express.Router();
 const Packages = express.Router();
 
 Rates.get("/",  userAuth, getRates);
-Packages.get("/",  userAuth, getPackages);
+Packages.get("/", getPackages);
 Quotation.get("/", userAuth, getAllQuotations);
 Rates.post("/",  userAuth, createOrUpdateRate);
 Quotation.post("/calculate", calculateQuote);
-Quotation.post("/", userAuth, createQuotation);
+Quotation.post("/", createQuotation);
 
 Quotation.get("/:id", getQuotationById);
 Quotation.put("/:id", updateQuotation);

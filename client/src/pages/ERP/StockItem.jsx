@@ -364,7 +364,7 @@ const StockItem = () => {
         </div>
 
         {/* Navigation */}
-        <div className="flex flex-col  items-center justify-between gap-3 mt-4 p-3 bg-white border rounded-lg">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-3 mt-4 p-3 bg-white border rounded-lg">
           {/* Results Info */}
           <div className="text-sm text-gray-600">
             Showing{" "}

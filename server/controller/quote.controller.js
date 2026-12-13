@@ -146,7 +146,7 @@ const PACKAGES = [
       kitchenPoints: "...as per PDF",
       bathroomPoints: "...as per PDF",
     },
-    
+
     others: {
       earthingPit: 6000,
       lift: "As per vendor",
@@ -633,8 +633,8 @@ const calculateQuote = async (req, res) => {
         if (remainingArea > 0) {
           const rate = round2(
             baseRate +
-              (isBasement ? 0 : brickRateImpact) +
-              (isBasement ? 0 : floorHeightImpact)
+            (isBasement ? 0 : brickRateImpact) +
+            (isBasement ? 0 : floorHeightImpact)
           );
           const amount = round2(computeAmount(remainingArea, rate, unit));
           workLines.push({
@@ -662,8 +662,8 @@ const calculateQuote = async (req, res) => {
       // normal floor processing (basement or non-ground without parking)
       const rate = round2(
         baseRate +
-          (isBasement ? 0 : brickRateImpact) +
-          (isBasement ? 0 : floorHeightImpact)
+        (isBasement ? 0 : brickRateImpact) +
+        (isBasement ? 0 : floorHeightImpact)
       );
       const amount = round2(computeAmount(area, rate, unit));
 
@@ -956,87 +956,87 @@ const createQuotation = async (req, res) => {
       structure && Array.isArray(structure.levels) && structure.levels.length
         ? structure.levels
         : Array.isArray(req.body.structure?.levels)
-        ? req.body.structure.levels
-        : null;
+          ? req.body.structure.levels
+          : null;
 
     const parsedLevels =
       levelsInput && Array.isArray(levelsInput) && levelsInput.length
         ? levelsInput.map((f) => ({
-            key:
-              f.key ||
-              String(f.label || "")
-                .replace(/\s+/g, "_")
-                .toUpperCase(),
-            label: f.label || f.key || "",
-            area: Number(
-              f.area ||
-                (floorsData && floorsData[f.label] ? floorsData[f.label] : 0)
-            ),
-            usage:
-              f.usage ||
-              (floorsData && floorsData.__usage && floorsData.__usage[f.label]
-                ? floorsData.__usage[f.label]
-                : "Residential"),
-            scope:
-              f.scope ||
-              (floorsData && floorsData.__scope && floorsData.__scope[f.label]
-                ? floorsData.__scope[f.label]
-                : "finishing"),
-          }))
+          key:
+            f.key ||
+            String(f.label || "")
+              .replace(/\s+/g, "_")
+              .toUpperCase(),
+          label: f.label || f.key || "",
+          area: Number(
+            f.area ||
+            (floorsData && floorsData[f.label] ? floorsData[f.label] : 0)
+          ),
+          usage:
+            f.usage ||
+            (floorsData && floorsData.__usage && floorsData.__usage[f.label]
+              ? floorsData.__usage[f.label]
+              : "Residential"),
+          scope:
+            f.scope ||
+            (floorsData && floorsData.__scope && floorsData.__scope[f.label]
+              ? floorsData.__scope[f.label]
+              : "finishing"),
+        }))
         : // fallback: build from floorsData keys and structure.raw
-          (function () {
-            const structureRaw =
-              structure?.raw || structure || req.body.structureCode || "";
-            const parseStructure = (code) => {
-              if (!code) return [];
-              const parts = String(code || "")
-                .split("+")
-                .map((p) => p.trim().toUpperCase())
-                .filter(Boolean);
-              // simple fallback mapping (same as UI parse)
-              const out = [];
-              for (const p of parts) {
-                if (p === "B") out.push("Basement floor");
-                else if (p === "G") out.push("Ground floor");
-                else if (/^\d+$/.test(p)) {
-                  const n = Number(p);
-                  for (let i = 1; i <= n; i++) out.push(`${i}th floor`);
-                } else out.push(`${p} floor`);
-              }
-              return out;
-            };
-            const parsed = parseStructure(structureRaw);
-            return parsed.map((label) => ({
-              key: String(label).replace(/\s+/g, "_").toUpperCase(),
-              label,
-              area: Number((floorsData && floorsData[label]) || 0),
-              usage:
-                (floorsData &&
-                  floorsData.__usage &&
-                  floorsData.__usage[label]) ||
-                "Residential",
-              scope:
-                (floorsData &&
-                  floorsData.__scope &&
-                  floorsData.__scope[label]) ||
-                "finishing",
-            }));
-          })();
+        (function () {
+          const structureRaw =
+            structure?.raw || structure || req.body.structureCode || "";
+          const parseStructure = (code) => {
+            if (!code) return [];
+            const parts = String(code || "")
+              .split("+")
+              .map((p) => p.trim().toUpperCase())
+              .filter(Boolean);
+            // simple fallback mapping (same as UI parse)
+            const out = [];
+            for (const p of parts) {
+              if (p === "B") out.push("Basement floor");
+              else if (p === "G") out.push("Ground floor");
+              else if (/^\d+$/.test(p)) {
+                const n = Number(p);
+                for (let i = 1; i <= n; i++) out.push(`${i}th floor`);
+              } else out.push(`${p} floor`);
+            }
+            return out;
+          };
+          const parsed = parseStructure(structureRaw);
+          return parsed.map((label) => ({
+            key: String(label).replace(/\s+/g, "_").toUpperCase(),
+            label,
+            area: Number((floorsData && floorsData[label]) || 0),
+            usage:
+              (floorsData &&
+                floorsData.__usage &&
+                floorsData.__usage[label]) ||
+              "Residential",
+            scope:
+              (floorsData &&
+                floorsData.__scope &&
+                floorsData.__scope[label]) ||
+              "finishing",
+          }));
+        })();
 
     // Package snapshot
     const pkgSnapshot = pkg
       ? {
-          name: pkg.name || pkgSnapshot?.name || "",
-          category: pkg.category || "",
-          ratesSnapshot:
-            pkg.snapshot || packageSnapshot || pkg.ratesSnapshot || {},
-        }
+        name: pkg.name || pkgSnapshot?.name || "",
+        category: pkg.category || "",
+        ratesSnapshot:
+          pkg.snapshot || packageSnapshot || pkg.ratesSnapshot || {},
+      }
       : {
-          name: packageSnapshot?.name || "",
-          category: packageSnapshot?.category || "",
-          ratesSnapshot:
-            packageSnapshot?.ratesSnapshot || packageSnapshot || {},
-        };
+        name: packageSnapshot?.name || "",
+        category: packageSnapshot?.category || "",
+        ratesSnapshot:
+          packageSnapshot?.ratesSnapshot || packageSnapshot || {},
+      };
 
     // Optional works - prefer optionalInputs payload else use optionalWorks passed
     let optionalWorksArr = [];
@@ -1140,8 +1140,8 @@ const createQuotation = async (req, res) => {
       materials: Array.isArray(materials)
         ? materials
         : Array.isArray(materials)
-        ? materials
-        : [],
+          ? materials
+          : [],
       selectedCustomizations: Array.isArray(selectedCustomizations)
         ? selectedCustomizations
         : [],
@@ -1155,7 +1155,8 @@ const createQuotation = async (req, res) => {
       exclusions: Array.isArray(exclusions) ? exclusions : [],
       paymentSchedule: Array.isArray(paymentSchedule) ? paymentSchedule : [],
       pdf: {},
-      createdBy: user._id
+      createdBy: user ? user._id : null,
+      updatedBy: user ? user._id : null,
     });
 
     const saved = await newQuote.save();
@@ -1239,7 +1240,7 @@ const createOrUpdateRate = async (req, res) => {
     const { packageType, items } = req.body;
     const updated = await Rate.findOneAndUpdate(
       { packageType },
-      { packageType, items, updatedBy: req.user._id },
+      { packageType, items, updatedBy: req.user ? req.user._id : null },
       { returnDocument: "after", upsert: true }
     );
     res.json(updated);
@@ -1250,6 +1251,7 @@ const createOrUpdateRate = async (req, res) => {
 
 const getPackages = async (req, res) => {
   try {
+
     if (!PACKAGES || PACKAGES.length === 0) {
       return res.status(500).json({ error: "No packages available" });
     }
