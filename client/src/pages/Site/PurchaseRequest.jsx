@@ -283,13 +283,13 @@ const PurchaseRequest = () => {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">
-            {isSiteMode ? "Site Purchase Requests" : "Material Requests"}
+            {isSiteMode ? "Site Material Requests" : "Site Purchase Requests"}
           </h1>
 
           <p className="text-sm text-gray-500 mt-1">
             {isSiteMode
               ? "Track material requests and delivery status"
-              : "Manage material requesta and fulfillment workflow"}
+              : "Manage material requests and fulfillment workflow"}
           </p>
         </div>
 
@@ -298,14 +298,14 @@ const PurchaseRequest = () => {
           className="bg-green-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 justify-center"
         >
           <Plus size={18} />
-          {isSiteMode ? "New PR" : "New MR"}
+          {isSiteMode ? "New Request" : "New Request"}
         </button>
       </div>
 
       {/* KPI */}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <KPI title="Total PR" value={stats.total} />
+        <KPI title="Total Requests" value={stats.total} />
 
         <KPI title="Pending" value={stats.pending} />
 

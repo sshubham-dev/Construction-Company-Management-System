@@ -172,6 +172,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         "Account Head",
         "HR",
         "Store Incharge",
+        "Store Helper",
       ],
     },
 
@@ -447,6 +448,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         "Account Head",
         "Accountant",
         "Store Incharge",
+        "Store Helper",
       ],
     },
     {
@@ -488,7 +490,6 @@ const Sidebar = ({ isOpen, onClose }) => {
         "Ceo",
         "Accountant",
         "Account Head",
-        "Store Helper",
         "Store Incharge",
       ],
     },
@@ -502,7 +503,6 @@ const Sidebar = ({ isOpen, onClose }) => {
         "Ceo",
         "Accountant",
         "Account Head",
-        "Store Helper",
         "Store Incharge",
       ],
     },
@@ -558,7 +558,6 @@ const Sidebar = ({ isOpen, onClose }) => {
         "Ceo",
         "Accountant",
         "Account Head",
-        "Store Helper",
         "Store Incharge",
       ],
     },
@@ -566,7 +565,7 @@ const Sidebar = ({ isOpen, onClose }) => {
     // Sales / Purchase Request
     {
       to: "/purchase-request/ERP",
-      name: "Material Request",
+      name: "Purchase Request",
       icon: <BiSolidPurchaseTag />,
       role: [
         "Admin",
@@ -882,7 +881,7 @@ const Sidebar = ({ isOpen, onClose }) => {
     },
     {
       to: "/site/inventory/dn",
-      name: "Delivery Note",
+      name: "Delivery Challan",
       icon: (
         <FaTruckArrowRight style={{ transform: "rotate(360deg) scaleX(1)" }} />
       ),

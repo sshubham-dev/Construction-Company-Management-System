@@ -493,6 +493,7 @@ const deletePurchaseRequest = async (req, res) => {
 
     res.json({ success: true, message: "PR deactivated" });
   } catch (err) {
+    console.log(err)
     res.status(400).json({ error: err.message });
   }
 };

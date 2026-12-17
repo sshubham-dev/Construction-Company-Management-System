@@ -14,6 +14,7 @@ const CreatePurchaseRequest = ({ onClose, editId }) => {
 
   const [loading, setLoading] = useState(false);
 
+  const [site, setSite] = useState([]);
   const [sites, setSites] = useState([]);
 
   const [stores, setStores] = useState([]);
@@ -44,6 +45,41 @@ const CreatePurchaseRequest = ({ onClose, editId }) => {
   /* =========================
      LOAD MASTER
   ========================== */
+  useEffect(() => {
+    if (user && user?.department === "Site Incharge") {
+      console.log(user._id);
+      getUserSites(user._id);
+    } else if (user && user?.department === "Site Supervisor") {
+      console.log(user);
+      getUserSites(user._id);
+    } else if (user && user?.department === "Client") {
+      console.log(user);
+      getUserSites(user._id);
+    } else {
+      const getSites = async () => {
+        try {
+          const siteData = await axios.get("/api/v1/site");
+          setSite(siteData.data);
+          console.log(siteData.data);
+        } catch (error) {
+          console.error(error);
+          setError(error.message);
+        }
+      };
+      getSites();
+    }
+  }, []);
+  const getUserSites = async (id) => {
+    try {
+      const siteData = await axios.get(`/api/v1/site/user/${id}`);
+      console.log(siteData.data);
+      setSite(siteData.data);
+    } catch (error) {
+      console.error(error);
+      setError(error.message);
+    }
+  };
+
   useEffect(() => {
     loadMasters();
 
@@ -84,15 +120,26 @@ const CreatePurchaseRequest = ({ onClose, editId }) => {
 
         // axios.get("/api/v1/project-schedule"),
       ]);
-      console.log(siteRes.data.data);
-      console.log(storeRes.data.data);
-      setSites(siteRes.data.data || []);
+
       setStores(storeRes.data.data || []);
       setItemsMaster(itemRes.data.data || []);
       setCategories(categoryRes.data.data || []);
       setGroups(groupRes.data.data || []);
 
-      // setRequirements(requirementRes.data || []);
+      // store site for user based on cost center matching
+      if (siteRes.data.data.length !== 0) {
+        const getSiteStores = (siteList, storeList) => {
+          return storeList.filter((store) =>
+            siteList.some(
+              (site) =>
+                site.costcenter?.toString() === store.costCenterId?.toString(),
+            ),
+          );
+        };
+        const matchedStores = getSiteStores(site, siteRes.data.data);
+        console.log(matchedStores);
+        setSites(matchedStores || []);
+      }
     } catch (err) {
       console.log(err);
 
@@ -255,16 +302,16 @@ const CreatePurchaseRequest = ({ onClose, editId }) => {
       );
     }
 
-    if (form.category) {
-      data = data.filter(
-        (item) =>
-          String(item.categoryId?._id || item.categoryId) ===
-          String(form.category),
-      );
-    }
+    // if (form.category) {
+    //   data = data.filter(
+    //     (item) =>
+    //       String(item.categoryId?._id || item.categoryId) ===
+    //       String(form.category),
+    //   );
+    // }
 
     return data;
-  }, [itemsMaster, form.group, form.category]);
+  }, [itemsMaster, form.group]);
 
   /* =========================
      VALIDATE
@@ -346,6 +393,7 @@ const CreatePurchaseRequest = ({ onClose, editId }) => {
 
       const payload = {
         ...form,
+        store: stores[0]._id,
 
         status: form.status || "REQUESTED",
 
@@ -388,11 +436,11 @@ const CreatePurchaseRequest = ({ onClose, editId }) => {
 
       <div>
         <h2 className="text-xl font-semibold">
-          {isEdit ? "Edit Purchase Request" : "Create Purchase Request"}
+          {isEdit ? "Edit Material Request" : "Create Material Request"}
         </h2>
 
         <p className="text-sm text-gray-500 mt-1">
-          Request material from warehouse/store
+          Request material from site
         </p>
       </div>
 
@@ -421,7 +469,7 @@ const CreatePurchaseRequest = ({ onClose, editId }) => {
               }
             />
 
-            <SelectField
+            {/* <SelectField
               label="Store*"
               options={stores.map((s) => ({
                 value: s._id,
@@ -439,10 +487,10 @@ const CreatePurchaseRequest = ({ onClose, editId }) => {
                   store: v?.value || "",
                 }))
               }
-            />
+            /> */}
 
             <SelectField
-              label="Group*"
+              label="Category*"
               options={groups.map((g) => ({
                 value: g._id,
                 label: g.name,
@@ -464,7 +512,7 @@ const CreatePurchaseRequest = ({ onClose, editId }) => {
               }
             />
 
-            <SelectField
+            {/* <SelectField
               label="Category*"
               isDisabled={!form.group}
               options={filteredCategories.map((c) => ({
@@ -490,7 +538,7 @@ const CreatePurchaseRequest = ({ onClose, editId }) => {
                     ? "Select Category First*"
                     : "Select Item*"
               }
-            />
+            /> */}
 
             {/* <SelectField
               label="Requirement For"
@@ -548,7 +596,7 @@ const CreatePurchaseRequest = ({ onClose, editId }) => {
 
             <button
               onClick={addItem}
-              className="bg-blue-600 text-white px-3 py-2 rounded-lg flex items-center gap-2 text-sm"
+              className="bg-blue-600 text-white px-3 py-2 rounded-lg flex items-center gap-1.5 text-sm"
             >
               <Plus size={16} />
               Add Item
@@ -580,7 +628,7 @@ const CreatePurchaseRequest = ({ onClose, editId }) => {
 
                 <Select
                   placeholder={
-                    form.category ? "Select Item*" : "Select Category First*"
+                    form.group ? "Select Item*" : "Select Category First*"
                   }
                   options={filteredItems.map((i) => ({
                     value: i._id,
@@ -596,13 +644,13 @@ const CreatePurchaseRequest = ({ onClose, editId }) => {
                     null
                   }
                   onChange={(v) => handleItemSelect(index, v)}
-                  isDisabled={!form.group || !form.category}
                 />
 
                 <div className="grid grid-cols-2 gap-3">
                   <Input
                     type="number"
-                    label="Requested Qty*"
+                    label="Req.Qty*"
+                    placeholder="Quantity"
                     value={item.requestedQty}
                     onChange={(e) =>
                       updateItem(index, "requestedQty", e.target.value)
@@ -675,7 +723,7 @@ const Section = ({ title, children }) => (
 );
 
 const Input = ({ label, ...props }) => (
-  <div className="space-y-1">
+  <div className="space-y-2">
     <label className="text-sm text-gray-600">{label}</label>
 
     <input {...props} className="border rounded-lg px-3 py-2 w-full" />

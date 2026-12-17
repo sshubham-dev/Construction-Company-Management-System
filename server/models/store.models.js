@@ -42,6 +42,12 @@ const storeSchema = new mongoose.Schema(
       pincode: String,
     },
 
+    contactPerson: {
+      name: { type: String, trim: true },
+      phone: { type: String, trim: true },
+      email: { type: String, trim: true, lowercase: true },
+    },
+
     storeHead: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -54,11 +60,18 @@ const storeSchema = new mongoose.Schema(
       default: null,
     },
 
+    // Controls participation in stock transfers
+    allowTransfers: {
+      type: Boolean,
+      default: true,
+    },
+
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true }
 );
 
+storeSchema.index({ businessUnitId: 1, type: 1, isActive: 1 });
 
 const pricingPolicySchema = new mongoose.Schema(
   {

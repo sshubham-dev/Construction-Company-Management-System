@@ -16,7 +16,7 @@ const PACKAGES = [
 
       // MAIN FLOOR WORK
       { label: "Floor (Residential)", unit: "SQFT", rate: 1950 },
-      { label: "Floor (Commercial)", unit: "SQFT", rate: 1703 },
+      { label: "Floor (Commercial)", unit: "SQFT", rate: 1689 },
 
       // HEADROOM & PARAPET
       { label: "Headroom", unit: "SQFT", rate: 1950 },
@@ -171,7 +171,7 @@ const PACKAGES = [
       { label: "Parking", unit: "SQFT", rate: 1328 },
 
       { label: "Floor (Residential)", unit: "SQFT", rate: 1728 },
-      { label: "Floor (Commercial)", unit: "SQFT", rate: 1437 },
+      { label: "Floor (Commercial)", unit: "SQFT", rate: 1447 },
 
       { label: "Headroom", unit: "SQFT", rate: 1728 },
       { label: "Parapet Wall", unit: "SQFT", rate: 235 },

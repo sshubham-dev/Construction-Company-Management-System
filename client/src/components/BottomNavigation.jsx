@@ -45,7 +45,9 @@ const BottomNavigation = () => {
       to: "/erp/inventory",
       name: "Store",
       icon: <MdWarehouse size={24} />,
-      role: ["Admin", "Ceo", "Accountant", "Account Head", "Store Incharge"],
+      role: ["Admin", "Ceo", "Accountant", "Account Head", "Store Incharge", 
+        // "Store Helper"
+      ],
     },
     {
       to: "/crm",

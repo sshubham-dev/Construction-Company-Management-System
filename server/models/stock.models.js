@@ -15,7 +15,17 @@ const stockCategorySchema = new mongoose.Schema(
       index: true,
     },
 
-    description: String,
+    code: {
+      type: String,
+      uppercase: true,
+      trim: true,
+      sparse: true,
+    },
+
+    description: {
+      type: String,
+      trim: true,
+    },
 
     isActive: {
       type: Boolean,
@@ -25,7 +35,13 @@ const stockCategorySchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-stockCategorySchema.index({ name: 1, groupId: 1 });
+// Prevent duplicate category names inside the same group
+stockCategorySchema.index(
+  { name: 1, groupId: 1 },
+  { unique: true }
+);
+
+stockCategorySchema.index({ groupId: 1, isActive: 1 });
 
 const stockGroupSchema = new mongoose.Schema(
   {
@@ -38,6 +54,9 @@ const stockGroupSchema = new mongoose.Schema(
 
     code: {
       type: String,
+      unique: true,
+      uppercase: true,
+      trim: true,
     },
 
     // === BEHAVIOR FLAGS ===
@@ -57,7 +76,10 @@ const stockGroupSchema = new mongoose.Schema(
       default: false,
     },
 
-    description: String,
+    description: {
+      type: String,
+      trim: true,
+    },
 
     isActive: {
       type: Boolean,
@@ -76,22 +98,26 @@ const stockItemSchema = new mongoose.Schema(
       secure_url: String,
       public_id: String,
     },
-    
+
     name: {
       type: String,
       required: true,
       trim: true,
+      index: true,
     },
 
     code: {
       type: String,
-      // required: true,
+      required: true,
       unique: true,
       uppercase: true,
       trim: true,
     },
 
-    description: String,
+    description: {
+      type: String,
+      trim: true,
+    },
 
     defaultPurchaseRate: {
       type: Number,
@@ -151,13 +177,20 @@ const stockItemSchema = new mongoose.Schema(
     },
 
     // GST
-    gstRate: Number,
+    gstRate: {
+      type: Number,
+      min: 0,
+      default: 0,
+    },
     gstType: {
       type: String,
       enum: ["GOODS", "SERVICE"],
       default: "GOODS"
     }, // GOODS | SERVICE
-    hsnSacCode: Number,
+    hsnSacCode: {
+      type: String,
+      trim: true,
+    }, // HSN for goods, SAC for services
 
 
     /* ======================
@@ -214,18 +247,17 @@ const stockItemSchema = new mongoose.Schema(
       default: false,
     },
 
-    reorderLevel: Number,
-
-    /* ======================
-       DEFAULTS (NOT DYNAMIC)
-    ====================== */
-
-
     /* ======================
        OPTIONAL METADATA
     ====================== */
-    brand: String, // Ultratech, ACC, etc.
-    specification: String, // 50kg bag, grade, etc.
+    brand: {
+      type: String,
+      trim: true,
+    }, // Ultratech, ACC, etc.
+    specification: {
+      type: String,
+      trim: true,
+    }, // 50kg bag, grade, etc.
 
     /* ======================
        STATUS
@@ -243,6 +275,8 @@ const stockItemSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+stockItemSchema.index({ groupId: 1, categoryId: 1, isActive: 1 });
 
 const stockSchema = new mongoose.Schema(
   {
@@ -303,7 +337,10 @@ const stockSchema = new mongoose.Schema(
        META
     ====================== */
 
-    lastTransactionAt: Date,
+    lastTransactionAt: {
+      type: Date,
+      default: null,
+    },
 
     isActive: {
       type: Boolean,
@@ -313,8 +350,13 @@ const stockSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// unique index
-stockSchema.index({ itemId: 1, storeId: 1 }, { unique: true });
+// One balance record per item per store
+stockSchema.index(
+  { itemId: 1, storeId: 1 },
+  { unique: true }
+);
+
+stockSchema.index({ storeId: 1, isActive: 1 });
 
 const stockTransactionSchema = new mongoose.Schema(
   {
