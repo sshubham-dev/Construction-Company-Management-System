@@ -20,8 +20,14 @@ const storeSchema = new mongoose.Schema(
       index: true,
     },
 
-    companyId: { type: mongoose.Schema.Types.ObjectId, ref: "Company" },
+    companyId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Company",
+      default: null,
+      index: true,
+    },
 
+    // BusinessUnit represents the territory
     businessUnitId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "BusinessUnit",
@@ -60,25 +66,37 @@ const storeSchema = new mongoose.Schema(
       default: null,
     },
 
+    storeHelper: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
     // Controls participation in stock transfers
     allowTransfers: {
       type: Boolean,
       default: true,
     },
 
-    isActive: { type: Boolean, default: true },
+    isActive: {
+      type: Boolean,
+      default: true,
+      index: true,
+    },
   },
   { timestamps: true }
 );
 
-storeSchema.index({ businessUnitId: 1, type: 1, isActive: 1 });
+storeSchema.index({
+  businessUnitId: 1,
+  companyId: 1,
+  type: 1,
+  isActive: 1,
+});
 
-const pricingPolicySchema = new mongoose.Schema(
+
+const warehouseItemConfigSchema = new mongoose.Schema(
   {
-    /* ======================
-     SCOPE
-  ====================== */
-
     storeId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Store",
@@ -89,97 +107,93 @@ const pricingPolicySchema = new mongoose.Schema(
     itemId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Item",
-      default: null, // null = applies to all items
+      required: true,
       index: true,
     },
 
-    categoryId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Category",
-      default: null, // fallback level
+    pricing: {
+      defaultPurchaseRate: { type: Number, default: 0, min: 0 },
+      lastPurchaseRate: { type: Number, default: 0, min: 0 },
+      approvedAveragePurchaseRate: { type: Number, default: 0, min: 0 },
+      issueRate: { type: Number, default: 0, min: 0 },
+      marginType: {
+        type: String,
+        enum: ["FIXED", "PERCENTAGE"],
+        default: "FIXED",
+      },
+      marginValue: { type: Number, default: 0, min: 0 },
+      lastPriceUpdatedAt: { type: Date, default: null },
     },
 
-    /* ======================
-     PRICING METHOD
-  ====================== */
+    stockSettings: {
+      minimumLevel: { type: Number, default: 0, min: 0 },
+      maximumLevel: { type: Number, default: 0, min: 0 },
+      reorderLevel: { type: Number, default: 0, min: 0 },
+      reorderQuantity: { type: Number, default: 0, min: 0 },
+    },
 
-    pricingType: {
+    setupStatus: {
       type: String,
-      enum: ["PERCENTAGE", "FIXED", "OVERRIDE"],
-      default: "PERCENTAGE",
-    },
-
-    /* ======================
-     COMPONENTS
-  ====================== */
-
-    transportPercent: {
-      type: Number,
-      default: 0,
-    },
-
-    handlingPercent: {
-      type: Number,
-      default: 0,
-    },
-
-    overheadPercent: {
-      type: Number,
-      default: 0,
-    },
-
-    profitPercent: {
-      type: Number,
-      default: 0,
-    },
-
-    /* ======================
-     FIXED / OVERRIDE
-  ====================== */
-
-    fixedAmount: {
-      type: Number,
-      default: 0,
-    },
-
-    overridePrice: {
-      type: Number,
-      default: 0,
-    },
-
-    /* ======================
-     PRIORITY (IMPORTANT)
-  ====================== */
-
-    priority: {
-      type: Number,
-      default: 1,
-    },
-
-    /* ======================
-     STATUS
-  ====================== */
-
-    isActive: {
-      type: Boolean,
-      default: true,
+      enum: ["PENDING", "DRAFT", "ACTIVE"],
+      default: "PENDING",
       index: true,
     },
 
-    effectiveFrom: Date,
-    effectiveTo: Date,
+    openingStock: {
+      quantity: {
+        type: Number,
+        default: 0,
+        min: 0
+      },
+      status: {
+        type: String,
+        enum: ["NOT_ENTERED", "DRAFT", "POSTED"],
+        default: "NOT_ENTERED"
+      },
+      updatedAt: Date,
+      updatedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User"
+      },
+      postedAt: Date,
+      postedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User"
+      }
+    },
 
-    /* ======================
-     META
-  ====================== */
+    isActive: { type: Boolean, default: true, index: true },
 
-    createdBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+  },
+  { timestamps: true }
+);
+
+warehouseItemConfigSchema.index(
+  { storeId: 1, itemId: 1 },
+  { unique: true }
+);
+
+
+const inventoryCounterSchema = new mongoose.Schema(
+  {
+    key: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+    },
+    sequence: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
     },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
+
 
 
 const storeTransferRequestSchema = new mongoose.Schema(
@@ -248,8 +262,19 @@ const Store_Transfer = mongoose.model(
   "Store_Transfer",
   storeTransferRequestSchema
 );
+const Warehouse_Item_Config = mongoose.model(
+  "Warehouse_Item_Config",
+  warehouseItemConfigSchema
+);
+const Inventory_Counter = mongoose.model(
+  "Inventory_Counter",
+  inventoryCounterSchema
+);
+
 
 module.exports = {
   Store,
   Store_Transfer,
+  Warehouse_Item_Config,
+  Inventory_Counter
 };

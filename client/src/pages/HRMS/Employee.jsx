@@ -36,7 +36,7 @@ const Employee = () => {
   };
 
   const filtered = useMemo(() => {
-    return employees.filter((employee) => {
+    return employees?.filter((employee) => {
       const matchesSearch = !search
         ? true
         : employee?.name?.toLowerCase().includes(search.toLowerCase());

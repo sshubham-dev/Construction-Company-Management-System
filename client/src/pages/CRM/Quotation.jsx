@@ -18,7 +18,7 @@ const Quotations = () => {
     const loadQuotations = async () => {
       setLoading(true);
       try {
-        const res = await axios.get("/api/v1/calculator/quote");
+        const res = await axios.get("/api/v1/calculator");
         if (res?.data && Array.isArray(res.data)) {
           console.log(res.data[0]);
           setQuotations(res.data);
@@ -42,7 +42,7 @@ const Quotations = () => {
   const handleDelete = async (q) => {
     if (!window.confirm(`Delete quotation "${q.name}"?`)) return;
     try {
-      await axios.delete(`/api/v1/calculator/quote/${q._id}`);
+      await axios.delete(`/api/v1/calculator/quote/id/${q._id}`);
       setQuotations((prev) => prev.filter((x) => x._id !== q._id));
     } catch (err) {
       console.error("Delete failed", err);

@@ -2,6 +2,7 @@ const Lead = require("../models/lead.models"); // Adjust the path as necessary
 const User = require("../models/user.models");
 const { convertToClient } = require("./client.controller");
 const { sendPushNotification, notifyRole } = require("../utils/pushNotification.js");
+const { sendLeadWelcomeWhatsApp } = require("../services/whatsappAutomation.service");
 // Create a new lead
 const createLead = async (req, res) => {
   try {
@@ -43,6 +44,13 @@ const createLead = async (req, res) => {
         link: `/crm/lead`,
       });
       await employee.save();
+    }
+
+    // Trigger Automated WhatsApp Welcome message
+    if (req.body.sendWelcomeWhatsApp !== false) {
+      sendLeadWelcomeWhatsApp(newLead).catch((err) =>
+        console.error("[Auto-Welcome WhatsApp Dispatch Error]", err.message)
+      );
     }
     // if(isClient){
     //   await convertToClient()

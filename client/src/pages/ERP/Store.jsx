@@ -3,11 +3,12 @@ import axios from "axios";
 import Modal from "../../components/Modal";
 import CreateStore from "./Components/CreateStore";
 import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 
 const Store = () => {
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(true);
-
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -22,7 +23,7 @@ const Store = () => {
     try {
       const res = await axios.get("/api/v1/store");
       setStores(Array.isArray(res.data) ? res.data : res.data.data || []);
-      console.log(res.data)
+      console.log(res.data);
     } catch {
       toast.error("Failed to load stores");
     } finally {
@@ -130,7 +131,12 @@ const Store = () => {
             >
               {/* TOP */}
               <div className="flex justify-between">
-                <div>
+                <div
+                  onClick={() =>
+                    navigate(`/erp/inventory/stock/store/${store._id}`)
+                  }
+                  className="cursor-pointer"
+                >
                   <p className="font-medium">{store.name}</p>
 
                   <p className="text-xs text-gray-500">
@@ -181,7 +187,8 @@ const Store = () => {
               )}
 
               {/* ACTIONS */}
-              <div className="flex justify-between mt-4">
+              {/* ACTIONS */}
+              <div className="flex justify-between items-center mt-4">
                 <div className="flex gap-3">
                   <button
                     onClick={() => {
@@ -201,14 +208,19 @@ const Store = () => {
                   </button>
                 </div>
 
-                {/* <button
-                  onClick={() =>
-                    window.open(`/erp/store/${store._id}`, "_blank")
-                  }
-                  className="text-green-600 text-sm"
-                >
-                  View
-                </button> */}
+                {store.type === "WAREHOUSE" && store.isActive && (
+                  <button
+                    onClick={() =>
+                      navigate(
+                        `/erp/inventory/warehouse-item-configuration/${store._id}`,
+                      )
+                    }
+                    className="bg-green-700 hover:bg-green-800 text-white
+        text-xs px-3 py-2 rounded-lg"
+                  >
+                    Warehouse Configuration →
+                  </button>
+                )}
               </div>
             </div>
           ))}

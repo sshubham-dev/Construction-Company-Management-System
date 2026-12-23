@@ -40,7 +40,6 @@ const CreateCategory = ({ onClose, editId }) => {
 
         setForm({
           name: d.name || "",
-          code: d.code || "",
           groupId: d.groupId || "",
           description: d.description || "",
           isActive: d.isActive ?? true,
@@ -78,8 +77,7 @@ const CreateCategory = ({ onClose, editId }) => {
 
       const payload = {
         ...form,
-        name: form.name.trim(),
-        code: form.code?.trim(),
+        name: form.name,
       };
 
       setLoading(true);

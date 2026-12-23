@@ -3,6 +3,7 @@ const Invoice = require("../../models/invoice.models");
 const validateInvoicePosting = require("../ERP/voucher/validateInvoicePosting.service");
 const { buildInvoiceEntries } = require("../../utils/voucher/buildInvoiceEntries");
 const { createVoucher, cancelVoucher } = require("../ERP/voucher/voucher.service");
+const Purchase = require("../../models/purchase.models");
 
 // const postInventory = require("../../utils/inventory/postInventory");
 // const createOutstanding = require("../../utils/accounting/outstanding/createOutstanding");

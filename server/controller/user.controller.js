@@ -14,17 +14,21 @@ const register = async (req, res) => {
   try {
     const { userName, userMail, password, phone, whatsapp, newPassword } =
       req.body;
-    const avatarLocalPath = req.file?.path;
-    // console.log(req.file?.path)
 
     if (!(userName, userMail, password)) {
       return res.status(404).json({ error: "All fields are required" });
     }
-    let upload = await uploadOnCloudinary(avatarLocalPath, {
-      folder: "users/avatars",
-      public_id: `${userName}-${Date.now()}`,
-    });
-    // console.log(upload)
+    let upload = null;
+    if (req.file?.buffer) {
+      // console.log("File buffer received:", req.file.buffer);
+      upload = await uploadOnCloudinary(req.file.buffer, {
+        folder: "user/avatars",
+        public_id: `${userName}-${Date.now()}`,
+      });
+      if (!upload) return res.status(404).json({ message: "Some thing went wrong!" })
+      console.log("File uploaded to Cloudinary:", upload);
+    }
+    console.log(upload)
     const isCompany = process.env.COMPANY_EMAIL;
     if (userMail === isCompany) {
       const isCompanyExists = await User.find()
@@ -54,7 +58,9 @@ const register = async (req, res) => {
         const company = await User.findById(savedCompany._id);
         if (!company) {
           return res.status(501).json({ error: "Error creating Company" });
+          console.log("Error creating Company");
         } else {
+          console.log("Company Created Successfully");
           return res.status(201).json({ message: "Registrated Successfuly" });
         }
       } else if (isCompanyExists.length === 1) {
@@ -79,6 +85,7 @@ const register = async (req, res) => {
     }
   } catch (error) {
     console.log(error);
+    res.status(500).json({ error: "Internal Server Error" });
   }
 };
 
@@ -483,14 +490,19 @@ const updateUser = async (req, res) => {
     const { userName, userMail, phone, role, department, whatsapp, companyId } =
       req.body;
     // console.log(req.body)
-    const avatarLocalPath = req.file?.path;
-    const upload = await uploadOnCloudinary(avatarLocalPath, {
-      folder: "user/avatars",
-      public_id: `${userName}-${Date.now()}`,
-    });
+    let upload = null;
+    if (req.file?.buffer) {
+      // console.log("File buffer received:", req.file.buffer);
+      upload = await uploadOnCloudinary(req.file.buffer, {
+        folder: "user/avatars",
+        public_id: `${userName}-${Date.now()}`,
+      });
+      if (!upload) return res.status(404).json({ message: "Some thing went wrong!" })
+      console.log("File uploaded to Cloudinary:", upload);
+    }
     console.log(upload);
     const existingUser = await User.findById(id).select("-refreshToken");
-    if (avatarLocalPath) {
+    if (upload) {
       existingUser.avatar = {
         secure_url:
           upload?.secure_url || existingUser.avatar?.secure_url || null,

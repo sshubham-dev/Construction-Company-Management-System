@@ -144,6 +144,14 @@ import RFQ from "./pages/ERP/RFQ.jsx";
 import RFQComparison from "./pages/ERP/RFQComparison.jsx";
 import PublicQuotationPage from "./pages/ERP/PublicQuotationPage.jsx";
 import Order from "./pages/ERP/Order.jsx";
+import WarehouseItemConfiguration from "./pages/ERP/WarehouseItemConfiguration.jsx";
+import UnconfiguredWarehouseItems from "./pages/ERP/Stock/UnconfiguredWarehouseItems.jsx";
+import ConfigureWarehouseItems from "./pages/ERP/Stock/ConfigureWarehouseItems.jsx";
+import ConfiguredWarehouseItems from "./pages/ERP/Stock/ConfiguredWarehouseItems.jsx";
+import WarehouseItemConfigDetails from "./pages/ERP/Stock/WarehouseItemConfigDetails.jsx";
+import BulkWarehouseItemConfiguration from "./pages/ERP/Stock/BulkWarehouseItemConfiguration.jsx";
+import PublishWarehouseConfigurations from "./pages/ERP/Stock/PublishWarehouseConfigurations.jsx";
+import InactiveWarehouseConfigurations from "./pages/ERP/Stock/InactiveWarehouseConfigurations.jsx";
 
 // ERP/Reports
 import ERP from "./pages/ERP/Reports/ERP.jsx"; //
@@ -167,6 +175,7 @@ import PurchaseInvoiceForm from "./pages/ERP/Components/PurchaseInvoiceForm.jsx"
 import VoucherDetail from "./pages/ERP/Components/VoucherDetail.jsx";
 import PurchaseInvoice from "./pages/ERP/PurchaseInvoice.jsx";
 import GSTConfigPage from "./pages/ERP/gstConfig/GSTConfigPage.jsx";
+import WhatsAppAnalytics from "./pages/CRM/WhatsAppAnalytics.jsx";
 
 const App = () => {
   const { user, isLoggedIn } = useSelector((state) => {
@@ -385,6 +394,7 @@ const App = () => {
         />
         {/* <Route path="/erp/report/:of" element={<ERPReport />} /> */}
         <Route path="/erp/inventory/stock" element={<Stock />} />
+        <Route path="/erp/inventory/stock/store/:id" element={<Stock />} />
         <Route path="/erp/inventory/assets" element={<Assets />} />
         <Route
           path="/erp/inventory/stock/category"
@@ -417,9 +427,18 @@ const App = () => {
         <Route path="/erp/business_unit/:id" element={<BusinessUnitScreen />} />
         <Route path="/erp/:voucher" element={<Voucher />} />
         <Route path="/erp/purchase-invoice" element={<PurchaseInvoice />} />
-        <Route path="/erp/purchase-form/:mode" element={<PurchaseInvoiceForm />} />
-        <Route path="/erp/purchase-form/:mode/:id" element={<PurchaseInvoiceForm />} />
-        <Route path="/erp/purchase-invoice/:mode/:id" element={<PurchaseInvoiceForm />} />
+        <Route
+          path="/erp/purchase-form/:mode"
+          element={<PurchaseInvoiceForm />}
+        />
+        <Route
+          path="/erp/purchase-form/:mode/:id"
+          element={<PurchaseInvoiceForm />}
+        />
+        <Route
+          path="/erp/purchase-invoice/:mode/:id"
+          element={<PurchaseInvoiceForm />}
+        />
         <Route path="/erp/:voucher/:id" element={<VoucherDetail />} />
         <Route path="/erp/ledger" element={<LedgerList />} />
         <Route path="/erp/gst-config" element={<GSTConfigPage />} />
@@ -450,6 +469,43 @@ const App = () => {
           path="/erp/inventory/record-inventory"
           element={<RecordInventory />}
         />
+        <Route
+          path="/erp/inventory/warehouse-item-configuration/:storeId/unconfigured"
+          element={<UnconfiguredWarehouseItems />}
+        />
+
+        <Route
+          path="/erp/inventory/warehouse-item-configuration"
+          element={<WarehouseItemConfiguration />}
+        />
+        <Route
+          path="/erp/inventory/warehouse-item-configuration/:storeId"
+          element={<WarehouseItemConfiguration />}
+        />
+        <Route
+          path="/erp/inventory/warehouse-item-configuration/:storeId/configure"
+          element={<ConfigureWarehouseItems />}
+        />
+        <Route
+          path="/erp/inventory/warehouse-item-configuration/:storeId/items"
+          element={<ConfiguredWarehouseItems />}
+        />
+        <Route
+          path="/erp/inventory/warehouse-item-configuration/:storeId/items/:itemId"
+          element={<WarehouseItemConfigDetails />}
+        />
+        <Route
+          path="/erp/inventory/warehouse-item-configuration/:storeId/bulk-update"
+          element={<BulkWarehouseItemConfiguration />}
+        />
+        <Route
+          path="/erp/inventory/warehouse-item-configuration/:storeId/publish"
+          element={<PublishWarehouseConfigurations />}
+        />
+        <Route
+          path="/erp/inventory/warehouse-item-configuration/:storeId/inactive"
+          element={<InactiveWarehouseConfigurations />}
+        />
 
         <Route path="/crm" element={<CRM />} />
         <Route path="/crm/leads" element={<Lead />} />
@@ -458,6 +514,7 @@ const App = () => {
         <Route path="/crm/project" element={<Project />} />
         <Route path="/crm/Invoice" element={<Invoice />} />
         <Route path="/crm/Quotation" element={<Quotations />} />
+        <Route path="/crm/whatsapp-analytics" element={<WhatsAppAnalytics />} />
 
         <Route path="/design/project" element={<ProjectReport />} />
 

@@ -101,6 +101,7 @@ const workOrderSchema = new mongoose.Schema(
     adminApprove: { type: String, default: "Pending" },
     contractorApprove: { type: String, default: "Pending" },
     accountheadApprove: { type: String, default: "Pending" },
+    accountantApprove: { type: String, default: "Pending" },
   },
   { timestamps: true },
 );

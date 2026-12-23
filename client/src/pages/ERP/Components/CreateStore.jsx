@@ -117,6 +117,7 @@ const CreateStore = ({ onClose, editId }) => {
   ========================== */
   const handleSubmit = async () => {
     try {
+      console.log(form);
       if (!form.name.trim()) return toast.error("Name required");
       if (!form.businessUnitId) return toast.error("Business unit required");
       if (!form.storeHead) return toast.error("Store head required");

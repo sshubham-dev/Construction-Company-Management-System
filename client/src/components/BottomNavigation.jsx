@@ -45,8 +45,14 @@ const BottomNavigation = () => {
       to: "/erp/inventory",
       name: "Store",
       icon: <MdWarehouse size={24} />,
-      role: ["Admin", "Ceo", "Accountant", "Account Head", "Store Incharge", 
-        // "Store Helper"
+      role: [
+        "Admin",
+        "Company",
+        "Ceo",
+        "Accountant",
+        "Account Head",
+        "Store Incharge",
+        "Store Helper",
       ],
     },
     {
@@ -84,7 +90,7 @@ const BottomNavigation = () => {
       to: "/hrms/employee/dashboard",
       name: "HRMS",
       icon: <FcManager size={22} />,
-      role: ["H.R", "Accountant", "Account Head",  "Ceo",],
+      role: ["Company", "H.R", "Accountant", "Account Head", "Ceo"],
     },
     {
       to: "/setting",
@@ -108,6 +114,7 @@ const BottomNavigation = () => {
         "Account Head",
         "HR",
         "Store Incharge",
+        "Store Helper",
       ],
     },
   ];

@@ -2,14 +2,14 @@ const express = require("express");
 const Stock_Category = express.Router();
 
 const {
-  createCategory,
-  getAllCategories,
-  getCategoryTree,
-  getCategoryById,
-  updateCategory,
-  deleteCategory,
+    createCategory,
+    getAllCategories,
+    getCategoryTree,
+    getCategoryById,
+    updateCategory,
+    deleteCategory,
 
-} = require("../controller/stock.controller");
+} = require("../controller/stockCategory.controller");
 
 /* =========================
    STOCK CATEGORY

@@ -57,14 +57,18 @@ const Stock = require("./routes/stock.routes")
 const Stock_Group = require("./routes/stockGroup.routes");
 const Stock_Category = require("./routes/stockCategory.routes")
 const Stock_Transaction = require("./routes/stockTransaction.routes");
-const Item = require("./routes/item.routes");
+const Stock_Item = require("./routes/stockitem.routes");
 const StockAudit = require("./routes/stockaudit.routes");
 const RFQs = require("./routes/rfq.routes");
-
+const stockUnitRoutes = require("./routes/stockUnit.routes");
+const conversionRoutes = require("./routes/stockUnitConversion.routes");
+const conversionUtilityRoutes = require("./routes/conversionUtility.routes");
 const cron = require("node-cron");
 const PurchaseInv = require("./routes/purchaseInv.routes");
 const Purchase = require("./routes/purchase.routes");
 const GSTLedger = require("./routes/gstLedgerConfig.routes");
+const WarehouseItemConfig = require("./routes/warehouseItemConfig.routes");
+const WhatsAppRouter = require("./routes/whatsapp.routes");
 
 // cron.schedule('* * * * * *', () => {
 //   console.log("Running a task every 5 seconds")
@@ -152,7 +156,7 @@ app.use("/api/v1/gst-ledger", GSTLedger);
 app.use("/api/v1/purchase", Purchase);
 app.use("/api/v1/stock-group", Stock_Group);
 app.use("/api/v1/stock-category", Stock_Category);
-app.use("/api/v1/stock-item", Item);
+app.use("/api/v1/stock-item", Stock_Item);
 app.use("/api/v1/stock-transaction", Stock_Transaction);
 app.use("/api/v1/stock-audit", StockAudit);
 app.use("/api/v1/stock", Stock);
@@ -182,6 +186,14 @@ app.use("/api/v1/payment-challans", PayChallan);
 app.use("/api/v1/company", Company);
 app.use("/api/v1/reports", Reports)
 app.use("/api/v1/rfq", RFQs)
+app.use(
+  "/api/v1/warehouse-item-config",
+  WarehouseItemConfig
+);
+app.use("/api/v1/stock-units", stockUnitRoutes);
+app.use("/api/v1/stock-unit-conversions", conversionRoutes);
+app.use("/api/v1/unit-conversion", conversionUtilityRoutes);
+app.use("/api/v1/whatsapp", WhatsAppRouter);
 app.use((err, req, res, next) => {
   console.error(err.stack);
   console.log(err);

@@ -20,6 +20,7 @@ const stockCategorySchema = new mongoose.Schema(
       uppercase: true,
       trim: true,
       sparse: true,
+      required: true,
     },
 
     description: {
@@ -37,8 +38,13 @@ const stockCategorySchema = new mongoose.Schema(
 
 // Prevent duplicate category names inside the same group
 stockCategorySchema.index(
-  { name: 1, groupId: 1 },
-  { unique: true }
+  { groupId: 1, code: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      code: { $type: "string" },
+    },
+  }
 );
 
 stockCategorySchema.index({ groupId: 1, isActive: 1 });
@@ -55,7 +61,9 @@ const stockGroupSchema = new mongoose.Schema(
     code: {
       type: String,
       unique: true,
+      sparse: true,
       uppercase: true,
+      required: true,
       trim: true,
     },
 
@@ -117,22 +125,6 @@ const stockItemSchema = new mongoose.Schema(
     description: {
       type: String,
       trim: true,
-    },
-
-    defaultPurchaseRate: {
-      type: Number,
-      default: 0,
-      required: true,
-    },
-
-    minimumLevel: {
-      type: Number,
-      default: 0,
-    },
-
-    maximumLevel: {
-      type: Number,
-      default: 0,
     },
 
     /* ======================
@@ -230,10 +222,6 @@ const stockItemSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    allowNegativeStock: {
-      type: Boolean,
-      default: false,
-    },
     trackSerialNo: {
       type: Boolean,
       default: false,
@@ -258,6 +246,26 @@ const stockItemSchema = new mongoose.Schema(
       type: String,
       trim: true,
     }, // 50kg bag, grade, etc.
+    attributes: [  // Flexible item-specific attributes
+      {
+        name: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+
+        value: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+
+        unit: {
+          type: String,
+          trim: true,
+        },
+      },
+    ],
 
     /* ======================
        STATUS
@@ -269,6 +277,10 @@ const stockItemSchema = new mongoose.Schema(
     },
 
     createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+    updatedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
     },
@@ -295,6 +307,13 @@ const stockSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Store",
       required: true,
+      index: true,
+    },
+
+    warehouseItemConfigId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Warehouse_Item_Config",
+      default: null,
       index: true,
     },
 
@@ -358,6 +377,151 @@ stockSchema.index(
 
 stockSchema.index({ storeId: 1, isActive: 1 });
 
+
+
+const stockAdjustmentLineSchema = new mongoose.Schema(
+  {
+    itemId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Item",
+      required: true,
+    },
+
+    systemQty: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+
+    physicalQty: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+
+    differenceQty: {
+      type: Number,
+      required: true,
+    },
+
+    rate: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+
+    amount: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+
+    reason: {
+      type: String,
+      trim: true,
+    },
+  },
+  { _id: true }
+);
+
+const stockAdjustmentSchema = new mongoose.Schema(
+  {
+    adjustmentNumber: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      uppercase: true,
+    },
+
+    storeId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Store",
+      required: true,
+      index: true,
+    },
+
+    businessUnitId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "BusinessUnit",
+      required: true,
+      index: true,
+    },
+
+    adjustmentDate: {
+      type: Date,
+      required: true,
+    },
+
+    adjustmentType: {
+      type: String,
+      enum: ["PHYSICAL_COUNT", "DAMAGE", "LOSS", "FOUND", "OTHER"],
+      required: true,
+    },
+
+    lines: {
+      type: [stockAdjustmentLineSchema],
+      validate: {
+        validator: (lines) => lines.length > 0,
+        message: "At least one item is required.",
+      },
+    },
+
+    totalDifferenceValue: {
+      type: Number,
+      default: 0,
+    },
+
+    status: {
+      type: String,
+      enum: ["DRAFT", "PENDING", "APPROVED", "POSTED", "REJECTED"],
+      default: "DRAFT",
+      index: true,
+    },
+
+    remarks: {
+      type: String,
+      trim: true,
+    },
+
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+
+    approvedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
+    approvedAt: {
+      type: Date,
+      default: null,
+    },
+
+    postedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
+    postedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  { timestamps: true }
+);
+
+stockAdjustmentSchema.index({
+  storeId: 1,
+  adjustmentDate: 1,
+});
+
+
+
 const stockTransactionSchema = new mongoose.Schema(
   {
     itemId: {
@@ -367,152 +531,273 @@ const stockTransactionSchema = new mongoose.Schema(
       index: true,
     },
 
-    fromStoreId: {
+    storeId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Store",
+      required: true,
+      index: true,
     },
 
-    toStoreId: {
+    // Other store involved in a transfer
+    contraStoreId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Store",
+      default: null,
     },
 
     quantity: {
       type: Number,
       required: true,
+      min: 0.000001,
+    },
+
+    // Inventory valuation rate, not warehouse issue rate
+    rate: {
+      type: Number,
+      required: true,
       min: 0,
     },
 
-    rate: {
+    amount: {
       type: Number,
-      required: true, // cost rate
+      required: true,
+      min: 0,
     },
 
     type: {
       type: String,
-      enum: ["IN", "OUT", "TRANSFER"],
+      enum: ["IN", "OUT"],
       required: true,
       index: true,
     },
 
-    balanceAfter: {
-      type: Number,
-    },
-
     source: {
       type: String,
-      enum: ["GRN", "DN", "RETURN", "ADJUSTMENT", "SALES"],
+      enum: [
+        "OPENING",
+        "PURCHASE",
+        "PURCHASE_RETURN",
+        "TRANSFER",
+        "ISSUE",
+        "RETURN",
+        "CONSUMPTION",
+        "ADJUSTMENT",
+      ],
+      required: true,
+      index: true,
     },
 
-    referenceId: mongoose.Schema.Types.ObjectId,
+    referenceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+    },
+
+    referenceModel: {
+      type: String,
+      required: true,
+    },
+
+    referenceLineId: {
+      type: mongoose.Schema.Types.ObjectId,
+      default: null,
+    },
+
+    transactionNumber: {
+      type: String,
+      trim: true,
+    },
 
     date: {
       type: Date,
+      required: true,
       default: Date.now,
+      index: true,
     },
+
+    // Optional snapshot for reference, not the source of truth
+    balanceAfter: {
+      type: Number,
+      default: null,
+    },
+
+    remarks: String,
 
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
+      required: true,
     },
   },
-  { timestamps: true },
-);
-stockTransactionSchema.index(
-  { referenceId: 1, source: 1 },
-  { unique: true, sparse: true }
+  { timestamps: true }
 );
 
+// Useful for store-wise item movement reports
+stockTransactionSchema.index({
+  storeId: 1,
+  itemId: 1,
+  date: 1,
+});
+
+// Prevent duplicate posting of the same document line
+stockTransactionSchema.index(
+  {
+    referenceId: 1,
+    referenceLineId: 1,
+    storeId: 1,
+    type: 1,
+  },
+  { unique: true }
+);
+
+
+
+const stockAuditLineSchema = new mongoose.Schema(
+  {
+    itemId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Item",
+      required: true,
+    },
+
+    // System quantity captured when the count is initiated
+    systemQty: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+
+    physicalQty: {
+      type: Number,
+      default: null,
+      min: 0,
+    },
+
+    difference: {
+      type: Number,
+      default: 0,
+    },
+
+    differenceType: {
+      type: String,
+      enum: ["EXCESS", "SHORTAGE", "MATCH"],
+      default: "MATCH",
+    },
+
+    rate: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    differenceValue: {
+      type: Number,
+      default: 0,
+    },
+
+    remarks: String,
+  },
+  { _id: true }
+);
 
 const stockAuditSchema = new mongoose.Schema(
   {
-    // ----------------------------
-    // Audit Identification
-    // ----------------------------
     auditNo: {
       type: String,
+      required: true,
       unique: true,
       trim: true,
-      // Example: RN-ST-2025-01 (Ranchi Store Jan 2025)
+      uppercase: true,
     },
 
-    storeId: { type: mongoose.Schema.Types.ObjectId, ref: "Store" },
-
-    auditedBy: {
+    storeId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
+      ref: "Store",
       required: true,
-      // person who conducted the audit
+      index: true,
     },
 
     auditDate: {
       type: Date,
       default: Date.now,
+      required: true,
     },
 
-    // ----------------------------
-    // Items Audited
-    // ----------------------------
-    items: [
-      {
-        itemId: {
-          type: mongoose.Schema.Types.ObjectId,
-          ref: "Item",
-          required: true,
-        },
+    auditedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
 
-        systemQty: { type: Number, required: true }, // From ERP
-        physicalQty: { type: Number, required: true }, // From audit
-
-        difference: { type: Number, default: 0 }, // physical - system
-
-        differenceType: {
-          type: String,
-          enum: ["EXCESS", "SHORTAGE", "MATCH"],
-        },
-
-        rate: Number,
-        value: Number,
-
-        remarks: String,
+    items: {
+      type: [stockAuditLineSchema],
+      validate: {
+        validator: (items) => items.length > 0,
+        message: "At least one item is required.",
       },
-    ],
+    },
 
-    // ----------------------------
-    // Attachments (photos, PDFs)
-    // ----------------------------
     attachments: [
       {
         fileUrl: String,
-        fileType: String, // pdf / jpg / png
+        fileType: String,
       },
     ],
 
-    // ----------------------------
-    // Notes
-    // ----------------------------
-
     status: {
       type: String,
-      enum: ["DRAFT", "APPROVED", "COUNTED", "ADJUSTED", "CANCELLED"],
+      enum: [
+        "DRAFT",
+        "COUNTED",
+        "PENDING_APPROVAL",
+        "APPROVED",
+        "POSTED",
+        "REJECTED",
+        "CANCELLED",
+      ],
       default: "DRAFT",
+      index: true,
     },
 
     approvedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
+      default: null,
+    },
+
+    approvedAt: {
+      type: Date,
+      default: null,
+    },
+
+    adjustmentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Stock_Adjustment",
+      default: null,
     },
 
     narration: String,
+
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
+
+stockAuditSchema.index({
+  storeId: 1,
+  auditDate: -1,
+});
+
 
 
 const Stock_Category = mongoose.model("Stock_Category", stockCategorySchema);
 const Stock_Group = mongoose.model("Stock_Group", stockGroupSchema);
 const Item = mongoose.model("Item", stockItemSchema);
 const Stock = mongoose.model("Stock", stockSchema);
+const Stock_Adjustment = mongoose.model("Stock_Adjustment", stockAdjustmentSchema);
 const Stock_Transaction = mongoose.model("Stock_Transaction", stockTransactionSchema);
 const Stock_Audit = mongoose.model("Stock_Audit", stockAuditSchema);
 
@@ -523,4 +808,5 @@ module.exports = {
   Stock_Audit,
   Stock_Transaction,
   Stock_Category,
+  Stock_Adjustment,
 };

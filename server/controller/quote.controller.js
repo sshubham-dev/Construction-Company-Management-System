@@ -1,6 +1,6 @@
 const { Rate, Quote, Package } = require("../models/quote.models");
 const Lead = require("../models/lead.models");
-const {sendPushNotification, notifyRole} = require("../utils/pushNotification.js");
+const { sendPushNotification, notifyRole } = require("../utils/pushNotification.js");
 
 const PACKAGES = [
   {
@@ -12,7 +12,7 @@ const PACKAGES = [
     items: [
       { label: "Footing", unit: "SQFT", rate: 700 },
       { label: "Basement (per sqft)", unit: "SQFT", rate: 2100 },
-      { label: "Parking", unit: "SQFT", rate: 1473.18 },
+      { label: "Parking", unit: "SQFT", rate: 1523.18 },
 
       // MAIN FLOOR WORK
       { label: "Floor (Residential)", unit: "SQFT", rate: 1950 },
@@ -20,7 +20,7 @@ const PACKAGES = [
 
       // HEADROOM & PARAPET
       { label: "Headroom", unit: "SQFT", rate: 1950 },
-      { label: "Parapet Wall", unit: "SQFT", rate: 250},
+      { label: "Parapet Wall", unit: "SQFT", rate: 250 },
 
       // WALLS & TANKS
       { label: "Boundary Wall", unit: "SQFT", rate: 400 },
@@ -167,7 +167,7 @@ const PACKAGES = [
 
     items: [
       { label: "Footing", unit: "SQFT", rate: 600 },
-      { label: "Basement (per sqft)", unit: "SQFT", rate: 1928},
+      { label: "Basement (per sqft)", unit: "SQFT", rate: 1928 },
       { label: "Parking", unit: "SQFT", rate: 1328 },
 
       { label: "Floor (Residential)", unit: "SQFT", rate: 1728 },
@@ -1199,7 +1199,16 @@ const getAllQuotations = async (req, res) => {
 
 const getQuotationById = async (req, res) => {
   try {
-    const quote = await Quote.findById(req.params.id);
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid quotation ID",
+      });
+    }
+    console.log("Fetching Quote by ID:", id);
+    const quote = await Quote.findById(id);
     if (!quote) return res.status(404).json({ error: "Not found" });
     res.json(quote);
   } catch (err) {

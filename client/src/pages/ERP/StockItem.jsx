@@ -224,7 +224,6 @@ const StockItem = () => {
       {/* TABLE */}
 
       <div>
-
         {/* Desktop Table */}
         <div className="hidden lg:block border rounded bg-white overflow-x-auto">
           <table className="w-full text-sm">
@@ -233,6 +232,7 @@ const StockItem = () => {
                 <th className="p-3 text-left">Item</th>
                 <th className="p-3 text-left">Group</th>
                 <th className="p-3 text-left">Category</th>
+                <th className="p-3 text-left">Code</th>
                 <th className="p-3 text-left">Unit</th>
                 <th className="p-3 text-left">Purchase</th>
                 <th className="p-3 text-right">Minimum</th>
@@ -260,6 +260,7 @@ const StockItem = () => {
                     <td className="p-3 font-medium">{i.name}</td>
                     <td className="p-3">{i.groupId?.name}</td>
                     <td className="p-3">{i.categoryId?.name}</td>
+                    <td className="p-3">{i?.code}</td>
                     <td className="p-3">{i.unit}</td>
                     <td className="p-3">₹ {i.defaultPurchaseRate}</td>
                     <td className="p-3 text-right">{i.minimumLevel}</td>
@@ -308,14 +309,17 @@ const StockItem = () => {
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="min-w-0">
                     <h3 className="font-semibold text-gray-900 break-words">
-                      {i.name}
+                      {i.name} 
                     </h3>
                     <p className="text-xs text-gray-500 mt-1">
                       {i.groupId?.name || "-"} / {i.categoryId?.name || "-"}
                     </p>
+                    <p className="text-md text-gray-900 mt-1">
+                     {i.unit}
+                    </p>
                   </div>
                   <span className="text-xs bg-gray-100 px-2 py-1 rounded shrink-0">
-                    {i.unit}
+                    {i.code || "-"}
                   </span>
                 </div>
 

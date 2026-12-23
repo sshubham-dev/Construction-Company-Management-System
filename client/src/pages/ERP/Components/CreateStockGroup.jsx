@@ -17,21 +17,12 @@ const CreateStockGroup = ({ onClose, editId, refresh }) => {
 
   const [group, setGroup] = useState({
     name: "",
-    code: "",
 
     affectsInventory: true,
     isConsumable: false,
     isAsset: false,
 
     description: "",
-
-    accounting: {
-      inventoryLedgerId: null,
-      purchaseLedgerId: null,
-      consumptionLedgerId: null,
-      salesLedgerId: null,
-      scrapLedgerId: null,
-    },
 
     isActive: true,
   });
@@ -79,7 +70,6 @@ const CreateStockGroup = ({ onClose, editId, refresh }) => {
 
         setGroup({
           name: data.name || "",
-          code: data.code || "",
 
           affectsInventory: data.affectsInventory ?? true,
 
@@ -88,16 +78,6 @@ const CreateStockGroup = ({ onClose, editId, refresh }) => {
           isAsset: data.isAsset ?? false,
 
           description: data.description || "",
-
-          accounting: {
-            inventoryLedgerId: data.accounting?.inventoryLedgerId || null,
-
-            purchaseLedgerId: data.accounting?.purchaseLedgerId || null,
-
-            consumptionLedgerId: data.accounting?.consumptionLedgerId || null,
-            salesLedgerId: data.accounting.salesLedgerId || null,
-            scrapLedgerId: data.accounting.scrapLedgerId || null,
-          },
 
           isActive: data.isActive ?? true,
         });
@@ -119,16 +99,6 @@ const CreateStockGroup = ({ onClose, editId, refresh }) => {
     setGroup((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
-    }));
-  };
-
-  const handleAccountingChange = (field, value) => {
-    setGroup((prev) => ({
-      ...prev,
-      accounting: {
-        ...prev.accounting,
-        [field]: value,
-      },
     }));
   };
 
@@ -166,8 +136,6 @@ const CreateStockGroup = ({ onClose, editId, refresh }) => {
         ...group,
 
         name: group.name.trim(),
-
-        code: group.code?.trim(),
       };
 
       if (isEdit) {
@@ -221,14 +189,6 @@ const CreateStockGroup = ({ onClose, editId, refresh }) => {
               onChange={handleChange}
               placeholder="Raw Material"
             />
-
-            <Input
-              label="Code"
-              name="code"
-              value={group.code}
-              onChange={handleChange}
-              placeholder="RAW"
-            />
           </div>
 
           <Textarea
@@ -278,77 +238,6 @@ const CreateStockGroup = ({ onClose, editId, refresh }) => {
               />
             )}
           </div>
-        </Section>
-
-        {/* ACCOUNTING */}
-
-        <Section title="Advanced Accounting">
-          <button
-            type="button"
-            onClick={() => setShowAccounting(!showAccounting)}
-            className="text-sm text-blue-600"
-          >
-            {showAccounting ? "Hide Accounting" : "Configure Accounting"}
-          </button>
-
-          {showAccounting && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-              <SelectField
-                label="Inventory Ledger"
-                options={ledgers}
-                value={ledgers.find(
-                  (l) => l.value === group.accounting?.inventoryLedgerId,
-                )}
-                onChange={(v) =>
-                  handleAccountingChange("inventoryLedgerId", v?.value || null)
-                }
-              />
-
-              <SelectField
-                label="Purchase Ledger"
-                options={ledgers}
-                value={ledgers.find(
-                  (l) => l.value === group.accounting?.purchaseLedgerId,
-                )}
-                onChange={(v) =>
-                  handleAccountingChange("purchaseLedgerId", v?.value || null)
-                }
-              />
-
-              <SelectField
-                label="Sales Ledger"
-                options={ledgers}
-                value={ledgers.find(
-                  (l) => l.value === group.accounting?.salesLedgerId,
-                )}
-                onChange={(v) =>
-                  handleAccountingChange("salesLedgerId", v?.value || null)
-                }
-              />
-
-              <SelectField
-                label="Consumption Ledger"
-                options={ledgers}
-                value={ledgers.find(
-                  (l) => l.value === group.accounting?.consumptionLedgerId,
-                )}
-                onChange={(v) =>
-                  handleAccountingChange("consumptionLedgerId", v?.value || null)
-                }
-              />
-
-              <SelectField
-                label="Scrap Ledger"
-                options={ledgers}
-                value={ledgers.find(
-                  (l) => l.value === group.accounting?.scrapLedgerId,
-                )}
-                onChange={(v) =>
-                  handleAccountingChange("scrapLedgerId", v?.value || null)
-                }
-              />
-            </div>
-          )}
         </Section>
 
         {/* ACTIONS */}

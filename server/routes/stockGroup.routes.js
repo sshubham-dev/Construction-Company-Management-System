@@ -3,12 +3,12 @@ const express = require("express");
 const Stock_Group = express.Router();
 
 const {
-  createStockGroup,
-  getStockGroups,
-  getStockGroupById,
-  updateStockGroup,
-  deleteStockGroup,
-} = require("../controller/stock.controller");
+    createStockGroup,
+    getStockGroups,
+    getStockGroupById,
+    updateStockGroup,
+    deleteStockGroup,
+} = require("../controller/stockgroup.controller");
 
 /* =========================
    STOCK GROUP

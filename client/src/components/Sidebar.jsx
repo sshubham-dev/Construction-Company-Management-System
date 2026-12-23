@@ -521,6 +521,19 @@ const Sidebar = ({ isOpen, onClose }) => {
       ],
     },
     {
+      to: "/erp/inventory/warehouse-item-configuration",
+      name: "Item Configuration",
+      icon: <MdInventory />,
+      role: [
+        "Admin",
+        "Company",
+        "Ceo",
+        "Accountant",
+        "Account Head",
+        "Store Incharge",
+      ],
+    },
+    {
       to: "/erp/inventory/assets",
       name: "Assets",
       icon: <MdInventory />,
@@ -722,6 +735,19 @@ const Sidebar = ({ isOpen, onClose }) => {
         "Account Head",
         "Accountant",
         "Store Incharge",
+      ],
+    },
+    {
+      to: "/crm/whatsapp-analytics",
+      name: "WhatsApp Analytics",
+      icon: <MdMessage />,
+      role: [
+        "Admin",
+        "Company",
+        "Marketing",
+        "Ceo",
+        "Design Head",
+        "Account Head",
       ],
     },
     {

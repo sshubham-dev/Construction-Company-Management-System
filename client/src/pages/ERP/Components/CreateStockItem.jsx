@@ -17,11 +17,7 @@ const CreateStockItem = ({ onClose, editId }) => {
   const [form, setForm] = useState({
     // Basic
     name: "",
-    code: "",
     description: "",
-    defaultPurchaseRate: 0,
-    minimumLevel: 0,
-    maximumLevel: 0,
 
     // Classification
     groupId: "",
@@ -43,13 +39,9 @@ const CreateStockItem = ({ onClose, editId }) => {
 
     // Inventory Behaviour
     affectsInventory: true,
-    allowNegativeStock: false,
     trackBatch: false,
     trackSerialNo: false,
     expiryApplicable: false,
-
-    // Stock Control
-    reorderLevel: 0,
 
     // Additional
     brand: "",
@@ -120,7 +112,6 @@ const CreateStockItem = ({ onClose, editId }) => {
 
         setForm({
           name: data.name || "",
-          code: data.code || "",
           description: data.description || "",
 
           groupId: data.groupId?._id || "",
@@ -142,17 +133,9 @@ const CreateStockItem = ({ onClose, editId }) => {
 
           // Inventory Behaviour
           affectsInventory: data.affectsInventory || true,
-          allowNegativeStock: data.allowNegativeStock || false,
           trackBatch: data.trackBatch || false,
           trackSerialNo: data.trackSerialNo || false,
           expiryApplicable: data.expiryApplicable || false,
-
-          // Stock Control
-          minimumLevel: data.minimumLevel || 0,
-          reorderLevel: data.reorderLevel || 0,
-          maximumLevel: data.maximumLevel || 0,
-
-          defaultPurchaseRate: data.defaultPurchaseRate || 0,
 
           brand: data.brand || "",
           specification: data.specification || "",
@@ -239,10 +222,6 @@ const CreateStockItem = ({ onClose, editId }) => {
         ...form,
 
         name: form.name.trim(),
-
-        code: form.code.trim().toUpperCase(),
-
-        defaultPurchaseRate: Number(form.defaultPurchaseRate) || 0,
       };
 
       if (editId !== undefined && isEdit) {
@@ -292,15 +271,15 @@ const CreateStockItem = ({ onClose, editId }) => {
               placeholder="UltraTech Cement"
             />
 
-            <Input
+            {/* <Input
               label="Item Code"
               name="code"
               value={form.code}
               onChange={handleChange}
               placeholder="UTC-001"
-            />
+            /> */}
 
-            <Input
+            {/* <Input
               label="Purchase Rate"
               type="number"
               value={form.defaultPurchaseRate}
@@ -308,7 +287,7 @@ const CreateStockItem = ({ onClose, editId }) => {
                 handleNumber("defaultPurchaseRate", e.target.value)
               }
               placeholder="0"
-            />
+            /> */}
           </div>
 
           {/* <Textarea
@@ -563,12 +542,12 @@ const CreateStockItem = ({ onClose, editId }) => {
                   onChange={handleChange}
                 />
 
-                <Toggle
+                {/* <Toggle
                   label="Allow Negative Stock"
                   checked={form.allowNegativeStock}
                   name="allowNegativeStock"
                   onChange={handleChange}
-                />
+                /> */}
 
                 <Toggle
                   label="Track Batch"
@@ -592,7 +571,7 @@ const CreateStockItem = ({ onClose, editId }) => {
                 />
               </div>
             </Section>
-            {form.affectsInventory && (
+            {/* {form.affectsInventory && (
               <Section title="Stock Control">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <Input
@@ -616,7 +595,7 @@ const CreateStockItem = ({ onClose, editId }) => {
                   />
                 </div>
               </Section>
-            )}
+            )} */}
           </div>
         )}
 

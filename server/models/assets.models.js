@@ -8,6 +8,11 @@ const assetSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "Item",
   },
+  
+  stockId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Stock",
+  },
 
   storeId: {
     type: mongoose.Schema.Types.ObjectId,

@@ -261,6 +261,13 @@ const reject = async (req, res) => {
           //     "accountantApprove",
           //     "Purchase Request"
           //   );
+          case "Work Order":
+            const workOrder = await WorkOrder.findById(approval.data._id);
+            return await rejectDoc(
+              workOrder,
+              "accountheadApprove",
+              "Work Order",
+            );
           case "Expense":
             const expenses = await Expenses.findById(approval?.data._id)
               .populate("createdBy")
@@ -282,7 +289,13 @@ const reject = async (req, res) => {
               .status(201)
               .json({ message: "Expenses has been Rejected By Accountant" });
             break;
-
+          case "Extra Work":
+            const extraWork = await ExtraWork.findById(approval.data._id);
+            return await rejectDoc(
+              extraWork,
+              "accountheadApprove",
+              "Extra Work",
+            );
           default:
             return res.status(400).json({ message: "Invalid approval type" });
         }
@@ -911,6 +924,28 @@ const approve = async (req, res) => {
             res
               .status(201)
               .json({ message: "Expenses has been Approved By Accountant" });
+            break;
+
+          case "Work Order":
+            const workOrder = await WorkOrder.findById(approval?.data._id)
+              .populate("createdBy")
+              .exec();
+            ((approval.isApproved = true), await approval.save());
+            ((workOrder.accountantApprove = "Approved"),
+              await workOrder.save());
+            console.log(workOrder);
+            saveApproved(approval, user?._id, "Work Order");
+            await Approval.findByIdAndDelete(approval?._id);
+            for (let emp of employees) {
+              sendPushNotification(
+                emp._id,
+                `${approval.approvalOf} of ${approval.data?.site?.name} has been Approved By ${user.userName}.`,
+              );
+              await emp.save();
+            }
+            res.status(201).json({
+              message: "Work Order has been Approved By Account Head",
+            });
             break;
 
           default:

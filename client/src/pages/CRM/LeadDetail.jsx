@@ -5,6 +5,9 @@ import toast from "react-hot-toast";
 import Modal from "../../components/Modal";
 import FollowUpModal from "./components/FollowUpModal.jsx";
 import CreateLead from "../../components/CreateLead.jsx";
+import { FaWhatsapp } from "react-icons/fa";
+import SendWhatsAppModal from "./components/SendWhatsAppModal.jsx";
+import WhatsAppChatTab from "./components/WhatsAppChatTab.jsx";
 
 export default function LeadDetail() {
   const { id } = useParams();
@@ -15,6 +18,7 @@ const navigate = useNavigate();
   const [selectedLead, setSelectedLead] = useState(null);
   const [isAddFollowUpModalOpen, setIsAddFollowUpModalOpen] = useState(false);
   const [isEditModal, setIsEditModal] = useState(false);
+  const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
 
   useEffect(() => {
     if (id) fetchLead();
@@ -60,6 +64,7 @@ const navigate = useNavigate();
 
   const tabs = [
     { key: "info", label: "Info" },
+    { key: "whatsapp", label: "WhatsApp" },
     { key: "followups", label: "Follow-ups" },
     { key: "attachments", label: "Attachments" },
     { key: "timeline", label: "History" },
@@ -114,6 +119,17 @@ const navigate = useNavigate();
               {new Date(lead.nextFollowUpDate).toLocaleDateString()}
             </p>
           )}
+        </div>
+
+        {/* WHATSAPP ACTION BUTTON */}
+        <div className="flex flex-col gap-2">
+          <button
+            onClick={() => setIsWhatsAppModalOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-lg shadow-sm transition"
+          >
+            <FaWhatsapp className="text-base" />
+            WhatsApp
+          </button>
         </div>
       </div>
 
@@ -209,6 +225,15 @@ const navigate = useNavigate();
         </div>
       )}
 
+      {/* WHATSAPP TAB */}
+
+      {activeTab === "whatsapp" && (
+        <WhatsAppChatTab
+          lead={lead}
+          onOpenSendModal={() => setIsWhatsAppModalOpen(true)}
+        />
+      )}
+
       {/* FOLLOWUPS TAB */}
 
       {activeTab === "followups" && (
@@ -299,6 +324,15 @@ const navigate = useNavigate();
         onClose={() => setIsAddFollowUpModalOpen(false)}
         onAddFollowUp={handleAddFollowUp}
         lead={selectedLead}
+      />
+
+      {/* WHATSAPP MODAL */}
+
+      <SendWhatsAppModal
+        isOpen={isWhatsAppModalOpen}
+        onClose={() => setIsWhatsAppModalOpen(false)}
+        lead={lead}
+        onSuccess={() => fetchLead()}
       />
 
       <Modal

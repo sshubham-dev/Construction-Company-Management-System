@@ -96,6 +96,7 @@ const StockCategory = () => {
           <tr>
             <th className="p-2 text-left">Name</th>
             <th className="p-2">Group</th>
+            <th className="p-2">Code</th>
             <th className="p-2">Status</th>
             <th className="p-2 text-right">Actions</th>
           </tr>
@@ -106,6 +107,7 @@ const StockCategory = () => {
             <tr key={c._id} className="border-t">
               <td className="p-2">{c.name}</td>
               <td className="p-2">{c?.groupId?.name || "-"}</td>
+              <td className="p-2">{c?.code || "-"}</td>
 
               <td className="p-2">
                 <span

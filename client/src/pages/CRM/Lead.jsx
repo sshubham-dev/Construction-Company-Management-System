@@ -6,6 +6,9 @@ import axios from "axios";
 import { FiPlus, FiFilter } from "react-icons/fi";
 import { NavLink } from "react-router-dom";
 import FollowUpModal from "./components/FollowUpModal.jsx";
+import { FaWhatsapp } from "react-icons/fa";
+import SendWhatsAppModal from "./components/SendWhatsAppModal.jsx";
+import BulkWhatsAppModal from "./components/BulkWhatsAppModal.jsx";
 
 axios.defaults.withCredentials = true;
 
@@ -261,6 +264,10 @@ const Lead = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [isAddFollowUpModalOpen, setIsAddFollowUpModalOpen] = useState(false);
+  const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
+  const [whatsAppLead, setWhatsAppLead] = useState(null);
+  const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
+  const [selectedLeadIds, setSelectedLeadIds] = useState([]);
 
   const [selectedLead, setSelectedLead] = useState(null);
 
@@ -278,11 +285,15 @@ const Lead = () => {
 
   /* FETCH LEADS */
 
-  useEffect(() => {
-    const fetchLead = async () => {
+  const fetchLead = async () => {
+    try {
       const res = await axios.get("/api/v1/lead");
       setLeads(res.data);
-    };
+    } catch (err) {
+      console.error(err);
+    }
+  };
+  useEffect(() => {
     fetchLead();
   }, []);
 
@@ -409,6 +420,25 @@ const Lead = () => {
     });
   }, [leads, debouncedSearch, filter]);
 
+  /* SELECTION FOR BULK WHATSAPP CAMPAIGNS */
+
+  const toggleSelectAll = () => {
+    if (
+      selectedLeadIds.length === filteredLeads.length &&
+      filteredLeads.length > 0
+    ) {
+      setSelectedLeadIds([]);
+    } else {
+      setSelectedLeadIds(filteredLeads.map((l) => l._id));
+    }
+  };
+
+  const toggleSelectLead = (id) => {
+    setSelectedLeadIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
   /* ---------------- UI ---------------- */
 
   return (
@@ -430,6 +460,14 @@ const Lead = () => {
         >
           <FiFilter />
         </button>
+        <NavLink
+          to="/crm/whatsapp-analytics"
+          className="py-2 px-3 bg-emerald-50 border border-emerald-300 text-emerald-800 rounded flex items-center gap-1.5 text-xs font-semibold hover:bg-emerald-100 transition shadow-sm"
+          title="WhatsApp Campaigns & Performance Analytics"
+        >
+          <FaWhatsapp className="text-base text-emerald-600" />
+          Analytics
+        </NavLink>
       </div>
 
       {/* PIPELINE TABS */}
@@ -490,6 +528,32 @@ const Lead = () => {
         </div>
       </div>
 
+      {/* BULK WHATSAPP ACTION BAR */}
+      {selectedLeadIds.length > 0 && (
+        <div className="mx-2 md:mx-4 my-3 p-3 bg-emerald-50 border border-emerald-300 rounded-xl flex items-center justify-between shadow-sm animate-fadeIn">
+          <div className="flex items-center gap-3">
+            <span className="font-semibold text-emerald-950 text-sm">
+              {selectedLeadIds.length} lead
+              {selectedLeadIds.length > 1 ? "s" : ""} selected
+            </span>
+            <button
+              onClick={() => setSelectedLeadIds([])}
+              className="text-xs text-gray-500 hover:text-gray-700 underline"
+            >
+              Clear selection
+            </button>
+          </div>
+
+          <button
+            onClick={() => setIsBulkWhatsAppOpen(true)}
+            className="flex items-center gap-2 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition"
+          >
+            <FaWhatsapp className="text-base" />
+            Launch Bulk WhatsApp
+          </button>
+        </div>
+      )}
+
       {/* MOBILE VIEW */}
 
       <div className="p-2 space-y-3 md:hidden">
@@ -504,8 +568,16 @@ const Lead = () => {
               ${followStatus === "overdue" ? "border-l-4 border-red-400" : ""}
               `}
             >
-              <div className="flex justify-between">
-                <p className="font-semibold">{lead.name}</p>
+              <div className="flex justify-between items-start">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={selectedLeadIds.includes(lead._id)}
+                    onChange={() => toggleSelectLead(lead._id)}
+                    className="rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                  />
+                  <p className="font-semibold">{lead.name}</p>
+                </div>
 
                 <span
                   className={`text-xs px-2 py-1 rounded
@@ -556,6 +628,16 @@ const Lead = () => {
                 >
                   Follow-up
                 </button>
+                <button
+                  onClick={() => {
+                    setWhatsAppLead(lead);
+                    setIsWhatsAppModalOpen(true);
+                  }}
+                  className="text-green-600 hover:text-green-700 text-sm flex items-center gap-1 font-medium"
+                >
+                  <FaWhatsapp className="text-base" />
+                  WhatsApp
+                </button>
               </div>
             </div>
           );
@@ -568,6 +650,18 @@ const Lead = () => {
         <table className="w-full bg-white shadow rounded">
           <thead className="bg-gray-100 text-sm">
             <tr>
+              <th className="p-3 text-left w-10">
+                <input
+                  type="checkbox"
+                  checked={
+                    selectedLeadIds.length === filteredLeads.length &&
+                    filteredLeads.length > 0
+                  }
+                  onChange={toggleSelectAll}
+                  className="rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                  title="Select / Deselect All Filtered Leads"
+                />
+              </th>
               <th className="p-3 text-left">Name</th>
               <th className="p-3 text-left">Service</th>
               <th className="p-3 text-left">City</th>
@@ -580,9 +674,23 @@ const Lead = () => {
 
           <tbody>
             {filteredLeads.map((lead) => {
+              const isSelected = selectedLeadIds.includes(lead._id);
               return (
-                <tr key={lead._id} className="border-b">
-                  <td className="p-3">{lead.name}</td>
+                <tr
+                  key={lead._id}
+                  className={`border-b transition ${
+                    isSelected ? "bg-emerald-50/60" : "hover:bg-gray-50"
+                  }`}
+                >
+                  <td className="p-3">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => toggleSelectLead(lead._id)}
+                      className="rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                    />
+                  </td>
+                  <td className="p-3 font-medium">{lead.name}</td>
                   <td className="p-3">{lead?.requirement?.service}</td>
                   <td className="p-3">{lead?.location?.city}</td>
 
@@ -618,6 +726,17 @@ const Lead = () => {
                       className="text-blue-600 text-sm"
                     >
                       Follow-up
+                    </button>
+                    <button
+                      onClick={() => {
+                        setWhatsAppLead(lead);
+                        setIsWhatsAppModalOpen(true);
+                      }}
+                      className="text-green-600 hover:text-green-700 text-sm flex items-center gap-1 font-medium"
+                      title="Send WhatsApp Message"
+                    >
+                      <FaWhatsapp className="text-base" />
+                      WhatsApp
                     </button>
                   </td>
                 </tr>
@@ -661,6 +780,26 @@ const Lead = () => {
         isOpen={isAddFollowUpModalOpen}
         onClose={() => setIsAddFollowUpModalOpen(false)}
         lead={selectedLead}
+      />
+
+      <SendWhatsAppModal
+        isOpen={isWhatsAppModalOpen}
+        onClose={() => {
+          setIsWhatsAppModalOpen(false);
+          setWhatsAppLead(null);
+        }}
+        lead={whatsAppLead}
+        onSuccess={() => fetchLead()}
+      />
+
+      <BulkWhatsAppModal
+        isOpen={isBulkWhatsAppOpen}
+        onClose={() => setIsBulkWhatsAppOpen(false)}
+        selectedLeads={leads.filter((l) => selectedLeadIds.includes(l._id))}
+        onSuccess={() => {
+          setSelectedLeadIds([]);
+          fetchLead();
+        }}
       />
 
       <Toaster />

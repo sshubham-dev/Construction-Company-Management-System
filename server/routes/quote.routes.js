@@ -13,9 +13,9 @@ Rates.post("/",  userAuth, createOrUpdateRate);
 Quotation.post("/calculate", calculateQuote);
 Quotation.post("/", createQuotation);
 
-Quotation.get("/:id", getQuotationById);
-Quotation.put("/:id", updateQuotation);
-Quotation.delete("/:id", deleteQuotation);
+Quotation.get("/id/:id", getQuotationById);
+Quotation.put("/id/:id", updateQuotation);
+Quotation.delete("/id/:id", deleteQuotation);
 
 
 module.exports = {Rates, Quotation, Packages}
