@@ -99,10 +99,10 @@ import ProjectReport from "./pages/Design/ProjectReport.jsx";
 // HRMS
 import AttendanceReport from "./pages/HRMS/AttendanceReport.jsx";
 import Payroll from "./pages/HRMS/Payroll.jsx";
-import TrafficLight from "./pages/HRMS/TrafficLight.jsx";
-import TrafficLightSystem from "./pages/HRMS/TrafficLightSystem.jsx";
+// import TrafficLight from "./pages/HRMS/TrafficLight.jsx";
+// import TrafficLightSystem from "./pages/HRMS/TrafficLightSystem.jsx";
 import Employee from "./pages/HRMS/Employee.jsx";
-import MonthlyPerformance from "./pages/HRMS/MonthlyPerformance.jsx";
+// import MonthlyPerformance from "./pages/HRMS/MonthlyPerformance.jsx";
 
 // CMS
 import BlogPreviewer from "./pages/CMS/Blog/BlogPreviewer.jsx";
@@ -237,7 +237,7 @@ const App = () => {
         />
         <Route path="/hrms/payroll" element={<Payroll />} />
         <Route path="/hrms" element={<TrafficLight />} />
-        <Route path="/hrms/traffic-light" element={<TrafficLight />} />
+        {/* <Route path="/hrms/traffic-light" element={<TrafficLight />} />
         <Route path="/hrms/traffic" element={<TrafficLightSystem />} />
         <Route
           path="/hrms/monthly-performance"
@@ -246,7 +246,7 @@ const App = () => {
         <Route
           path="/hrms/monthly-performance/:id"
           element={<MonthlyPerformanceScreen />}
-        />
+        /> */}
 
         <Route path="/user" element={<UserManagement />} />
         <Route path="/user/:id" element={<UserScreen />} />

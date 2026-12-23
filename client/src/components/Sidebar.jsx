@@ -1022,12 +1022,12 @@ const Sidebar = ({ isOpen, onClose }) => {
       icon: "",
       role: ["Admin", "Company", "Ceo", "Account Head", "H.R", "Accountant"],
     },
-    {
-      to: "/hrms/monthly-performance",
-      name: "Monthly Performance",
-      icon: "",
-      role: ["Admin", "Company", "Ceo", "Account Head", "H.R", "Accountant"],
-    },
+    // {
+    //   to: "/hrms/monthly-performance",
+    //   name: "Monthly Performance",
+    //   icon: "",
+    //   role: ["Admin", "Company", "Ceo", "Account Head", "H.R", "Accountant"],
+    // },
     // {
     //   to: '/employee/salary',
     //   name: 'Salary',
