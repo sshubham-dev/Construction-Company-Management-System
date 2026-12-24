@@ -1197,37 +1197,37 @@ const getAllQuotations = async (req, res) => {
   }
 };
 
-const getQuotationById = async (req, res) => {
-  try {
-    const { id } = req.params;
+// const getQuotationById = async (req, res) => {
+//   try {
+//     const { id } = req.params;
 
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid quotation ID",
-      });
-    }
-    console.log("Fetching Quote by ID:", id);
-    const quote = await Quote.findById(id);
-    if (!quote) return res.status(404).json({ error: "Not found" });
-    res.json(quote);
-  } catch (err) {
-    console.error("Get Quote error:", err);
-    res.status(500).json({ error: "Failed to fetch Quote" });
-  }
-};
+//     if (!mongoose.Types.ObjectId.isValid(id)) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Invalid quotation ID",
+//       });
+//     }
+//     console.log("Fetching Quote by ID:", id);
+//     const quote = await Quote.findById(id);
+//     if (!quote) return res.status(404).json({ error: "Not found" });
+//     res.json(quote);
+//   } catch (err) {
+//     console.error("Get Quote error:", err);
+//     res.status(500).json({ error: "Failed to fetch Quote" });
+//   }
+// };
 
-const updateQuotation = async (req, res) => {
-  try {
-    const updated = await Quote.findByIdAndUpdate(req.params.id, req.body, {
-      returnDocument: 'after',
-    });
-    res.json(updated);
-  } catch (err) {
-    console.error("Update Quote error:", err);
-    res.status(500).json({ error: "Failed to update Quote" });
-  }
-};
+// const updateQuotation = async (req, res) => {
+//   try {
+//     const updated = await Quote.findByIdAndUpdate(req.params.id, req.body, {
+//       returnDocument: 'after',
+//     });
+//     res.json(updated);
+//   } catch (err) {
+//     console.error("Update Quote error:", err);
+//     res.status(500).json({ error: "Failed to update Quote" });
+//   }
+// };
 
 const deleteQuotation = async (req, res) => {
   try {
@@ -1310,8 +1310,8 @@ const updatePackageRates = async (req, res) => {
 module.exports = {
   createQuotation,
   getAllQuotations,
-  getQuotationById,
-  updateQuotation,
+  // getQuotationById,
+  // updateQuotation,
   deleteQuotation,
   calculateQuote,
   getRates,

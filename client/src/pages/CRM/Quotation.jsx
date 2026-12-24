@@ -18,7 +18,7 @@ const Quotations = () => {
     const loadQuotations = async () => {
       setLoading(true);
       try {
-        const res = await axios.get("/api/v1/calculator");
+        const res = await axios.get("/api/v1/calculator/quote");
         if (res?.data && Array.isArray(res.data)) {
           console.log(res.data[0]);
           setQuotations(res.data);
