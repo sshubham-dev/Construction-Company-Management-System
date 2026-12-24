@@ -1,11 +1,11 @@
 const mongoose = require("mongoose");
-const { StockAudit, Stock } = require("../models/stock.models");
+const { Stock_Audit, Stock } = require("../models/stock.models");
 const { executeStockTransaction } = require("../services/Inventory/stock.service");
 
 /* =========================
    CREATE STOCK AUDIT
 ========================= */
-const createStockAudit = async (req, res) => {
+const createStock_Audit = async (req, res) => {
   try {
     const { storeId } = req.body;
 
@@ -23,7 +23,7 @@ const createStockAudit = async (req, res) => {
       value: 0,
     }));
 
-    const audit = await StockAudit.create({
+    const audit = await Stock_Audit.create({
       storeId,
       items,
       auditedBy: req.user._id,
@@ -39,9 +39,9 @@ const createStockAudit = async (req, res) => {
 /* =========================
    UPDATE AUDIT (COUNTING)
 ========================= */
-const updateStockAudit = async (req, res) => {
+const updateStock_Audit = async (req, res) => {
   try {
-    const audit = await StockAudit.findById(req.params.id);
+    const audit = await Stock_Audit.findById(req.params.id);
 
     if (!audit) throw new Error("Audit not found");
 
@@ -82,9 +82,9 @@ const updateStockAudit = async (req, res) => {
 /* =========================
    APPROVE AUDIT
 ========================= */
-const approveStockAudit = async (req, res) => {
+const approveStock_Audit = async (req, res) => {
   try {
-    const audit = await StockAudit.findById(req.params.id);
+    const audit = await Stock_Audit.findById(req.params.id);
 
     if (!audit) throw new Error("Audit not found");
 
@@ -108,12 +108,12 @@ const approveStockAudit = async (req, res) => {
 /* =========================
    POST AUDIT (ADJUST STOCK)
 ========================= */
-const postStockAudit = async (req, res) => {
+const postStock_Audit = async (req, res) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
   try {
-    const audit = await StockAudit.findById(req.params.id).session(session);
+    const audit = await Stock_Audit.findById(req.params.id).session(session);
 
     if (!audit) throw new Error("Audit not found");
 
@@ -163,8 +163,8 @@ const postStockAudit = async (req, res) => {
 /* =========================
    GET AUDITS
 ========================= */
-const getStockAudits = async (req, res) => {
-  const data = await StockAudit.find()
+const getStock_Audits = async (req, res) => {
+  const data = await Stock_Audit.find()
     .populate("storeId auditedBy approvedBy")
     .sort({ createdAt: -1 });
 
@@ -172,8 +172,8 @@ const getStockAudits = async (req, res) => {
 };
 
 
-const getStockAuditById = async (req, res) => {
-  const audit = await StockAudit.findById(req.params.id)
+const getStock_AuditById = async (req, res) => {
+  const audit = await Stock_Audit.findById(req.params.id)
     .populate("storeId auditedBy approvedBy");
 
   if (!audit) {
@@ -187,9 +187,9 @@ const getStockAuditById = async (req, res) => {
 /* =========================
    DELETE AUDIT
 ========================= */
-const deleteStockAudit = async (req, res) => {
+const deleteStock_Audit = async (req, res) => {
   try {
-    const audit = await StockAudit.findById(req.params.id);
+    const audit = await Stock_Audit.findById(req.params.id);
 
     if (!audit) throw new Error("Not found");
 
@@ -206,11 +206,11 @@ const deleteStockAudit = async (req, res) => {
 };
 
 module.exports = {
-  createStockAudit,
-  updateStockAudit,
-  approveStockAudit,
-  postStockAudit,
-  getStockAudits,
-  getStockAuditById,
-  deleteStockAudit,
+  createStock_Audit,
+  updateStock_Audit,
+  approveStock_Audit,
+  postStock_Audit,
+  getStock_Audits,
+  getStock_AuditById,
+  deleteStock_Audit,
 };
