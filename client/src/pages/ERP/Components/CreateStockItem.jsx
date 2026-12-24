@@ -10,6 +10,7 @@ const CreateStockItem = ({ onClose, editId }) => {
   const [groups, setGroups] = useState([]);
   const { user, isLoggedIn } = useSelector((state) => state.auth);
   const [categories, setCategories] = useState([]);
+  const [units, setUnits] = useState([]);
   const [purchaseLedgers, setPurchaseLedgers] = useState([]);
   const [salesLedgers, setSalesLedgers] = useState([]);
   const [inventoryLedgers, setInventoryLedgers] = useState([]);
@@ -22,6 +23,7 @@ const CreateStockItem = ({ onClose, editId }) => {
     // Classification
     groupId: "",
     categoryId: "",
+    unitId: "",
     unit: "",
     itemType: "INVENTORY",
     procurementMode: "STORE_STOCK",
@@ -49,7 +51,7 @@ const CreateStockItem = ({ onClose, editId }) => {
 
     isActive: true,
   });
-  console.log(isEdit);
+  // console.log(isEdit);
   /* =========================
      LOAD MASTERS
   ========================== */
@@ -61,37 +63,34 @@ const CreateStockItem = ({ onClose, editId }) => {
       const [
         groupRes,
         categoryRes,
-        purchaseLedgerRes,
-        salesLedgerRes,
-        inventoryLedgerRes,
-        issueLedgerRes,
+        ledgerRes,
+        // purchaseLedgerRes,
+        // salesLedgerRes,
+        // inventoryLedgerRes,
+        // issueLedgerRes,
+        unitRes,
       ] = await Promise.all([
         axios.get("/api/v1/stock-group"),
         axios.get("/api/v1/stock-category"),
-        axios.get("/api/v1/ledger", {
-          params: { companyId: user.companyId },
-        }),
-        axios.get("/api/v1/ledger", {
-          params: { companyId: user.companyId },
-        }),
-        axios.get("/api/v1/ledger", {
-          params: { companyId: user.companyId },
-        }),
-        axios.get("/api/v1/ledger", {
-          params: { companyId: user.companyId },
-        }),
+        axios.get("/api/v1/ledger", { params: { companyId: user.companyId } }),
+        // axios.get("/api/v1/ledger", { params: { companyId: user.companyId } }),
+        // axios.get("/api/v1/ledger", { params: { companyId: user.companyId } }),
+        // axios.get("/api/v1/ledger", { params: { companyId: user.companyId } }),
+        axios.get("/api/v1/stock-item/units", { params: { isActive: true } }),
       ]);
 
       setGroups(groupRes.data.data || []);
-      console.log(groupRes.data.data);
+      // console.log(groupRes.data.data);
 
       setCategories(categoryRes.data.data || []);
 
-      setPurchaseLedgers(purchaseLedgerRes.data.data || []);
-      setSalesLedgers(salesLedgerRes.data.data || []);
-      setInventoryLedgers(inventoryLedgerRes.data.data || []);
-      setIssueLedgers(issueLedgerRes.data.data || []);
+      setPurchaseLedgers(ledgerRes.data.data || []);
+      setSalesLedgers(ledgerRes.data.data || []);
+      setInventoryLedgers(ledgerRes.data.data || []);
+      setIssueLedgers(ledgerRes.data.data || []);
+      setUnits(unitRes.data.data || []);
     } catch (err) {
+      console.error(err);
       toast.error("Failed to load master data");
     }
   };
@@ -101,14 +100,14 @@ const CreateStockItem = ({ onClose, editId }) => {
   ========================== */
   useEffect(() => {
     if (!isEdit) return;
-    console.log(editId);
+    // console.log(editId);
 
     const loadItem = async () => {
       try {
         const res = await axios.get(`/api/v1/stock-item/${editId}`);
 
         const data = res.data.data;
-        console.log(data);
+        // console.log(data);
 
         setForm({
           name: data.name || "",
@@ -116,6 +115,7 @@ const CreateStockItem = ({ onClose, editId }) => {
 
           groupId: data.groupId?._id || "",
           categoryId: data.categoryId?._id || "",
+          unitId: data.unitId?._id || data.unitId || "",
           unit: data.unit || "",
           itemType: data.itemType || "INVENTORY",
           procurementMode: data.procurementMode || "",
@@ -143,12 +143,28 @@ const CreateStockItem = ({ onClose, editId }) => {
           isActive: data.isActive ?? true,
         });
       } catch (err) {
+        console.error(err);
         toast.error("Failed to load item");
       }
     };
 
     loadItem();
   }, [editId]);
+
+  useEffect(() => {
+    if (!isEdit || !units.length || !form.unit || form.unitId) return;
+
+    const matchedUnit = units.find(
+      (u) => u.code?.toUpperCase() === form.unit.toUpperCase(),
+    );
+
+    if (matchedUnit) {
+      setForm((prev) => ({
+        ...prev,
+        unitId: matchedUnit._id,
+      }));
+    }
+  }, [isEdit, units, form.unit, form.unitId]);
 
   /* =========================
      HANDLERS
@@ -200,8 +216,8 @@ const CreateStockItem = ({ onClose, editId }) => {
       return false;
     }
 
-    if (!form.unit.trim()) {
-      toast.error("Unit required");
+    if (!form.unitId) {
+      toast.error("Please select a unit");
       return false;
     }
 
@@ -218,10 +234,13 @@ const CreateStockItem = ({ onClose, editId }) => {
 
       setLoading(true);
 
+      const selectedUnit = units.find((u) => u._id === form.unitId);
+
       const payload = {
         ...form,
-
         name: form.name.trim(),
+        unitId: form.unitId,
+        unit: selectedUnit?.code || "",
       };
 
       if (editId !== undefined && isEdit) {
@@ -271,6 +290,31 @@ const CreateStockItem = ({ onClose, editId }) => {
               placeholder="UltraTech Cement"
             />
 
+            <SelectField
+              label="Unit*"
+              placeholder="Select Unit"
+              options={units.map((u) => ({
+                value: u._id,
+                label: `${u.name} (${u.code})`,
+              }))}
+              value={
+                units
+                  .map((u) => ({
+                    value: u._id,
+                    label: `${u.name} (${u.code})`,
+                  }))
+                  .find((u) => u.value === form.unitId) || null
+              }
+              onChange={(selected) => {
+                const unit = units.find((u) => u._id === selected?.value);
+
+                setForm((prev) => ({
+                  ...prev,
+                  unitId: unit?._id || "",
+                  unit: unit?.code || "",
+                }));
+              }}
+            />
             {/* <Input
               label="Item Code"
               name="code"
@@ -353,13 +397,13 @@ const CreateStockItem = ({ onClose, editId }) => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <Input
+            {/* <Input
               label="Unit"
               name="unit"
               value={form.unit}
               onChange={handleChange}
               placeholder="Bag / Kg / Nos"
-            />
+            /> */}
 
             <div>
               <label className="text-sm text-gray-600 mb-1.5 block">

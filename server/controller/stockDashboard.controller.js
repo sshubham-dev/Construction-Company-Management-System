@@ -32,7 +32,7 @@ const validateId = (id) => {
 };
 
 const getUserStoreFilter = (user) => {
-    console.log("user", user)
+    // console.log("user", user)
     if (!user?.businessUnitId) {
         const error = new Error("Business unit is missing from user account.");
         error.statusCode = 403;
@@ -98,7 +98,7 @@ const getDashboardStores = async (req, res) => {
     try {
         const stores = await Store.find(getUserStoreFilter(req.user))
             .select("_id name code type")
-            .sort({ type: 1, name: 1 })
+            .sort({ type: -1, name: 1 })
             .lean();
 
         return res.json({

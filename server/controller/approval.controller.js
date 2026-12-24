@@ -491,7 +491,7 @@ const saveReject = async (data, by, approvalOf, message) => {
       approvalOf,
       message,
     });
-    console.log(newRejected);
+    console.log("newRejected:",newRejected);
     const savedRejected = await newRejected.save();
     if (existingUser.rejected) {
       existingUser.rejected.push(savedRejected._id);

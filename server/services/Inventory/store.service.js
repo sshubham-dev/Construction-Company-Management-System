@@ -241,7 +241,9 @@ const getStoresService = async (query, user) => {
     return Store.find(filter)
         .populate("businessUnitId")
         .populate("storeHead storeIncharge")
-        .sort({ createdAt: -1 });
+        .select("_id name code type")
+        .sort({ type: -1, name: 1})
+        .lean();
 };
 
 // GET STORE BY ID

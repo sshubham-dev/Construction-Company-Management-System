@@ -19,14 +19,14 @@ const authenticate = (allowedRoles) => async (req, res, next) => {
     }
 
     if (!allowedRoles.includes(user.department)) {
-      console.log("Insufficient permissions");
+      console.error("Insufficient permissions");
       return res.status(403).json("Insufficient permissions");
     }
 
     req.user = user;
     next();
   } catch (error) {
-    console.log(error);
+    console.error(error);
     return res.status(401).json("Invalid Access Token");
   }
 };

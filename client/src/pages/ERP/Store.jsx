@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 
 const Store = () => {
   const [stores, setStores] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
@@ -21,6 +21,7 @@ const Store = () => {
   ========================== */
   const fetchStores = async () => {
     try {
+      setLoading(true);
       const res = await axios.get("/api/v1/store");
       setStores(Array.isArray(res.data) ? res.data : res.data.data || []);
       console.log(res.data);
@@ -70,7 +71,7 @@ const Store = () => {
   /* =========================
      UI
   ========================== */
-  if (loading) return <div className="p-4">Loading...</div>;
+  // if (loading) return <div className="p-4">Loading...</div>;
 
   return (
     <div className="p-4 max-w-6xl mx-auto space-y-4">
@@ -78,15 +79,24 @@ const Store = () => {
       <div className="flex justify-between items-center">
         <h2 className="text-lg font-semibold">Stores</h2>
 
-        <button
-          onClick={() => {
-            setEditId(null);
-            setIsModalOpen(true);
-          }}
-          className="bg-blue-600 text-white px-3 py-2 rounded"
-        >
-          + Create Store
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={fetchStores}
+            // disabled={!loading}
+            className="px-4 py-2 rounded-lg bg-[#6F9932] text-white text-sm hover:bg-[#4D7519] disabled:opacity-50"
+          >
+            {loading ? "Refreshing..." : "Refresh"}
+          </button>
+          <button
+            onClick={() => {
+              setEditId(null);
+              setIsModalOpen(true);
+            }}
+            className="bg-blue-600 text-white px-3 py-2 rounded"
+          >
+            + Create Store
+          </button>
+        </div>
       </div>
 
       {/* FILTERS */}

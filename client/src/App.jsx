@@ -152,6 +152,7 @@ import WarehouseItemConfigDetails from "./pages/ERP/Stock/WarehouseItemConfigDet
 import BulkWarehouseItemConfiguration from "./pages/ERP/Stock/BulkWarehouseItemConfiguration.jsx";
 import PublishWarehouseConfigurations from "./pages/ERP/Stock/PublishWarehouseConfigurations.jsx";
 import InactiveWarehouseConfigurations from "./pages/ERP/Stock/InactiveWarehouseConfigurations.jsx";
+import UnitManagement from "./pages/ERP/UnitManagement.jsx";
 
 // ERP/Reports
 import ERP from "./pages/ERP/Reports/ERP.jsx"; //
@@ -236,7 +237,7 @@ const App = () => {
           element={<AttendanceReport />}
         />
         <Route path="/hrms/payroll" element={<Payroll />} />
-        <Route path="/hrms" element={<TrafficLight />} />
+        {/* <Route path="/hrms" element={<TrafficLight />} /> */}
         {/* <Route path="/hrms/traffic-light" element={<TrafficLight />} />
         <Route path="/hrms/traffic" element={<TrafficLightSystem />} />
         <Route
@@ -400,6 +401,7 @@ const App = () => {
           path="/erp/inventory/stock/category"
           element={<StockCategory />}
         />
+        <Route path="/erp/inventory/stock/units" element={<UnitManagement />} />
         <Route path="/erp/inventory/stock/item" element={<StockItem />} />
         <Route path="/erp/inventory/stock/group" element={<StockGroup />} />
         <Route path="/erp/inventory/sales" element={<Sales />} />

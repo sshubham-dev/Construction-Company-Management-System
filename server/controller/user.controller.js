@@ -26,9 +26,9 @@ const register = async (req, res) => {
         public_id: `${userName}-${Date.now()}`,
       });
       if (!upload) return res.status(404).json({ message: "Some thing went wrong!" })
-      console.log("File uploaded to Cloudinary:", upload);
+      // console.log("File uploaded to Cloudinary:", upload);
     }
-    console.log(upload)
+    // console.log(upload)
     const isCompany = process.env.COMPANY_EMAIL;
     if (userMail === isCompany) {
       const isCompanyExists = await User.find()
@@ -57,10 +57,10 @@ const register = async (req, res) => {
         const savedCompany = await createCompany.save();
         const company = await User.findById(savedCompany._id);
         if (!company) {
+          console.error("Error creating Company");
           return res.status(501).json({ error: "Error creating Company" });
-          console.log("Error creating Company");
         } else {
-          console.log("Company Created Successfully");
+          // console.log("Company Created Successfully");
           return res.status(201).json({ message: "Registrated Successfuly" });
         }
       } else if (isCompanyExists.length === 1) {
@@ -76,7 +76,7 @@ const register = async (req, res) => {
               upload?.secure_url || userExist.avatar?.secure_url || null,
             public_id: upload?.public_id || userExist.avatar?.public_id || null,
           };
-          console.log(newPassword);
+          // console.log(newPassword);
           userExist.password = newPassword;
           await userExist.save({ validateBeforeSave: false });
           return res.status(201).json({ message: "Registration successfully" });
@@ -84,7 +84,7 @@ const register = async (req, res) => {
       }
     }
   } catch (error) {
-    console.log(error);
+    console.error(error);
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
@@ -109,7 +109,7 @@ const createUser = async (req, res) => {
     await newUser.save();
     res.status(201).json({ message: "User created successfully" });
   } catch (error) {
-    console.log(error.message);
+    console.error(error.message);
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
@@ -133,9 +133,9 @@ const convertToUser = async (id, role, password, status) => {
           ],
         });
         if (employeeUser)
-          console.log("Found User");
+          // console.log("Found User");
         if (status === "Update") {
-          console.log(employeeUser.userName)
+          // console.log(employeeUser.userName)
           employeeUser.userName = employee.name || employeeUser.userName;
           employeeUser.userMail = employee.email || employeeUser.userMail;
           employeeUser.phone = employee.phone || employeeUser.phone;
@@ -312,7 +312,7 @@ const convertToUser = async (id, role, password, status) => {
         break;
     }
   } catch (error) {
-    console.log("error.message: ", error);
+    console.error("error.message: ", error);
   }
 };
 
@@ -366,7 +366,7 @@ const login = async (req, res) => {
       return res.status(400).json({ error: "Invalid User Credentials" });
     }
   } catch (error) {
-    console.log(error);
+    console.error(error);
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
@@ -425,7 +425,7 @@ const refresh = async (req, res) => {
         refreshToken: newRefreshToken,
       });
   } catch (error) {
-    console.log(error);
+    console.error(error);
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
@@ -443,7 +443,7 @@ const users = async (req, res) => {
       return res.status(404).json({ error: "Users not found" });
     res.status(200).json(users);
   } catch (error) {
-    console.log(error);
+    console.error(error);
     res.status(500).json({ error: "Oops!! Something went wrong" });
   }
 };
@@ -459,7 +459,7 @@ const user = async (req, res) => {
     if (!user) return res.status(404).json({ error: "User not found" });
     res.status(200).json(user);
   } catch (error) {
-    console.log(error);
+    console.error(error);
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
@@ -478,7 +478,7 @@ const resetPasswd = async (req, res) => {
     await existingUser.save();
     return res.status(201).json({ message: "Password Reset successful!" });
   } catch (error) {
-    console.log(error);
+    console.error(error);
     res.status(500).json({ message: "Internal Server Error" });
   }
 };
@@ -498,9 +498,9 @@ const updateUser = async (req, res) => {
         public_id: `${userName}-${Date.now()}`,
       });
       if (!upload) return res.status(404).json({ message: "Some thing went wrong!" })
-      console.log("File uploaded to Cloudinary:", upload);
+      // console.log("File uploaded to Cloudinary:", upload);
     }
-    console.log(upload);
+    // console.log(upload);
     const existingUser = await User.findById(id).select("-refreshToken");
     if (upload) {
       existingUser.avatar = {
@@ -526,7 +526,7 @@ const updateUser = async (req, res) => {
       .status(201)
       .json({ message: "User updated successfully", existingUser });
   } catch (error) {
-    console.log(error);
+    console.error(error);
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
@@ -540,7 +540,7 @@ const deleteUser = async (req, res) => {
     await user.save();
     res.status(201).json({ message: "User deleted successfully" });
   } catch (error) {
-    console.log(error);
+    console.error(error);
     res.status(500).json({ error: "Oops!! Something went wrong" });
   }
 };

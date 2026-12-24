@@ -1,6 +1,6 @@
+
 const express = require("express");
 const Stock_Item = express.Router();
-
 
 const {
     createStockItem,
@@ -9,7 +9,31 @@ const {
     updateStockItem,
     deleteStockItem,
 } = require("../controller/stockitem.controller");
-const { adminAuth, userAuth } = require('../middlewares/auth.middleware');
+
+const {
+    createUnit,
+    getUnits,
+    getUnitById,
+    updateUnit,
+    deactivateUnit,
+} = require("../controller/stockUnit.controller");
+
+const { adminAuth, userAuth } = require("../middlewares/auth.middleware");
+
+
+/* =========================
+   UNIT MASTER
+========================= */
+
+Stock_Item.post("/units", userAuth, createUnit);
+
+Stock_Item.get("/units", userAuth, getUnits);
+
+Stock_Item.get("/units/:id", userAuth, getUnitById);
+
+Stock_Item.put("/units/:id", userAuth, updateUnit);
+
+Stock_Item.patch("/units/:id/deactivate", userAuth, deactivateUnit);
 
 
 /* =========================

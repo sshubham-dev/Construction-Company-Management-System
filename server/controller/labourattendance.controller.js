@@ -16,7 +16,7 @@ const getLabourAttendances = async (req, res) => {
       return res.status(404).json({ message: "No Labour Attendance Found" });
     return res.status(201).json(labourAttendances);
   } catch (error) {
-    console.log(error);
+    console.error(error);
     return res.status(501).json({ message: error.message });
   }
 };
@@ -30,7 +30,7 @@ const getLabourAttendance = async (req, res) => {
       return res.status(404).json({ message: "Labour Attendance Not Found" });
     return res.status(201).json(labourAttendance);
   } catch (error) {
-    console.log(error);
+    console.error(error);
     return res.status(501).json({ message: error.message });
   }
 };
@@ -46,7 +46,7 @@ const getSiteLabourAttendance = async (req, res) => {
       return res.status(404).json({ message: "Labour Attendance Not Found" });
     return res.status(201).json(labourAttendance);
   } catch (error) {
-    console.log(error);
+    console.error(error);
     return res.status(501).json({ message: error.message });
   }
 };
@@ -135,7 +135,7 @@ const createLabourAttendance = async (req, res) => {
     }
     return res.status(201).json(savedAttendance);
   } catch (error) {
-    console.log(error);
+    console.error(error);
     return res.status(500).json({ message: error.message });
   }
 };
@@ -198,7 +198,7 @@ const updateLabourAttendance = async (req, res) => {
     await existingLabourAttendance.save();
     return res.status(201).json(existingLabourAttendance);
   } catch (error) {
-    console.log(error);
+    console.error(error);
     return res.status(501).json({ message: error.message });
   }
 };
@@ -214,7 +214,7 @@ const deleteLabourAttendance = async (req, res) => {
       .status(201)
       .json({ message: "Labour Attendance Deleted Successfully" });
   } catch (error) {
-    console.log(error);
+    console.error(error);
     return res.status(501).json({ message: error.message });
   }
 };

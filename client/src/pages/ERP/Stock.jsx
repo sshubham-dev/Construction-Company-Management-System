@@ -158,7 +158,7 @@ const Stock = () => {
   const selectedStore = stores.find((store) => store._id === storeId);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-6 space-y-6">
+    <div className="p-4 space-y-6">
       {/* HEADER */}
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

@@ -236,7 +236,7 @@ const getStores = async (req, res) => {
     const stores = await storeService.getStoresService(
       req.query,
       req.user
-    );
+    )
 
     return res.status(200).json({
       success: true,

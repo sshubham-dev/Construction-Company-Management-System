@@ -6,11 +6,11 @@ const saveSubscription = async (req, res) => {
     const userAgent = req.headers["user-agent"];
 
     // 1. Double check the incoming data (Logging is your best friend here)
-    console.log("Checking for:", {
-      userId,
-      endpoint: subscription?.endpoint,
-      deviceId: userAgent,
-    });
+    // console.log("Checking for:", {
+    //   userId,
+    //   endpoint: subscription?.endpoint,
+    //   deviceId: userAgent,
+    // });
 
     if (!userId || !subscription?.endpoint) {
       return res
@@ -26,7 +26,7 @@ const saveSubscription = async (req, res) => {
 
     // 3. Logic Branching
     if (existingSub) {
-      console.log("Match found! Updating existing device record...");
+      // console.log("Match found! Updating existing device record...");
       existingSub.subscription = subscription; // Refresh keys
       existingSub.updatedAt = Date.now();
       await existingSub.save();
@@ -37,14 +37,14 @@ const saveSubscription = async (req, res) => {
         action: "updated",
       });
     } else {
-      console.log("No exact match. Creating NEW device entry for this user...");
+      // console.log("No exact match. Creating NEW device entry for this user...");
       const newSub = new Subscription({
         userId,
         subscription,
         deviceId: userAgent,
       });
       await newSub.save();
-      console.log("new subscription created");
+      // console.log("new subscription created");
       return res.status(201).json({
         success: true,
         message: "New device registered",
@@ -72,7 +72,7 @@ const unsubscribe = async (req, res) => {
 
     return res.json({ success: true, message: "Unsubscribed" });
   } catch (err) {
-    console.log("Unsubscribe error", err);
+    console.error("Unsubscribe error", err);
     res.status(500).json({ success: false });
   }
 };

@@ -60,9 +60,6 @@ const Stock_Transaction = require("./routes/stockTransaction.routes");
 const Stock_Item = require("./routes/stockitem.routes");
 const StockAudit = require("./routes/stockaudit.routes");
 const RFQs = require("./routes/rfq.routes");
-const stockUnitRoutes = require("./routes/stockUnit.routes");
-const conversionRoutes = require("./routes/stockUnitConversion.routes");
-const conversionUtilityRoutes = require("./routes/conversionUtility.routes");
 const cron = require("node-cron");
 const PurchaseInv = require("./routes/purchaseInv.routes");
 const Purchase = require("./routes/purchase.routes");
@@ -190,9 +187,6 @@ app.use(
   "/api/v1/warehouse-item-config",
   WarehouseItemConfig
 );
-app.use("/api/v1/stock-units", stockUnitRoutes);
-app.use("/api/v1/stock-unit-conversions", conversionRoutes);
-app.use("/api/v1/unit-conversion", conversionUtilityRoutes);
 app.use("/api/v1/whatsapp", WhatsAppRouter);
 app.use((err, req, res, next) => {
   console.error(err.stack);

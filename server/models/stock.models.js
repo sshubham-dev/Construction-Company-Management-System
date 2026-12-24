@@ -49,6 +49,8 @@ stockCategorySchema.index(
 
 stockCategorySchema.index({ groupId: 1, isActive: 1 });
 
+
+
 const stockGroupSchema = new mongoose.Schema(
   {
     name: {
@@ -96,6 +98,70 @@ const stockGroupSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+
+
+/* ======================
+   STOCK UNIT
+====================== */
+
+const stockUnitSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    code: {
+      type: String,
+      required: true,
+      unique: true,
+      uppercase: true,
+      trim: true,
+    },
+
+    dimension: {
+      type: String,
+      enum: [
+        "QUANTITY",
+        "WEIGHT",
+        "LENGTH",
+        "AREA",
+        "VOLUME",
+        "TIME",
+        "PACKAGING",
+        "OTHER",
+      ],
+      required: true,
+    },
+
+    description: {
+      type: String,
+      trim: true,
+    },
+
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+
+    updatedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+  },
+  { timestamps: true }
+);
+
+stockUnitSchema.index({ name: 1 });
+
+
 
 const stockItemSchema = new mongoose.Schema(
   {
@@ -150,6 +216,13 @@ const stockItemSchema = new mongoose.Schema(
     unit: {
       type: String,
       required: true, // "bag", "kg", "nos"
+    },
+
+    unitId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Stock_Unit",
+      default: null,
+      index: true,
     },
 
     itemType: {
@@ -289,6 +362,8 @@ const stockItemSchema = new mongoose.Schema(
 );
 
 stockItemSchema.index({ groupId: 1, categoryId: 1, isActive: 1 });
+
+
 
 const stockSchema = new mongoose.Schema(
   {
@@ -795,6 +870,7 @@ stockAuditSchema.index({
 
 const Stock_Category = mongoose.model("Stock_Category", stockCategorySchema);
 const Stock_Group = mongoose.model("Stock_Group", stockGroupSchema);
+const Stock_Unit = mongoose.model("Stock_Unit", stockUnitSchema);
 const Item = mongoose.model("Item", stockItemSchema);
 const Stock = mongoose.model("Stock", stockSchema);
 const Stock_Adjustment = mongoose.model("Stock_Adjustment", stockAdjustmentSchema);
@@ -809,4 +885,5 @@ module.exports = {
   Stock_Transaction,
   Stock_Category,
   Stock_Adjustment,
+  Stock_Unit,
 };

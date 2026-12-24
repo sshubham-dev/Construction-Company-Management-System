@@ -32,6 +32,7 @@ const StockItem = () => {
   ========================== */
   const fetchData = async () => {
     try {
+      setLoading(true);
       const [itemRes, groupRes, catRes] = await Promise.all([
         axios.get("/api/v1/stock-item"),
         axios.get("/api/v1/stock-group"),
@@ -54,26 +55,11 @@ const StockItem = () => {
   }, []);
 
   /* =========================
-     STOCK CALCULATION
-  ========================== */
-  const getTotalStock = (item) => {
-    return item.stocks?.reduce((sum, s) => sum + (s.quantity || 0), 0) || 0;
-  };
-
-  const getStockStatus = (qty) => {
-    if (qty === 0) return "OUT";
-    if (qty < 10) return "LOW";
-    return "OK";
-  };
-
-  /* =========================
      FILTER
   ========================== */
   const filtered = useMemo(() => {
     return Array.isArray(items)
       ? items.filter((i) => {
-          const qty = getTotalStock(i);
-
           const itemGroupId = String(i.groupId?._id || i.groupId || "");
           const itemCategoryId = String(
             i.categoryId?._id || i.categoryId || "",
@@ -82,9 +68,7 @@ const StockItem = () => {
           return (
             (i.name || "").toLowerCase().includes(search.toLowerCase()) &&
             (!filter.groupId || itemGroupId === String(filter.groupId)) &&
-            (!filter.categoryId ||
-              itemCategoryId === String(filter.categoryId)) &&
-            (!filter.stockStatus || getStockStatus(qty) === filter.stockStatus)
+            (!filter.categoryId || itemCategoryId === String(filter.categoryId))
           );
         })
       : [];
@@ -154,14 +138,23 @@ const StockItem = () => {
       <div className="flex justify-between">
         <h2 className="text-lg font-semibold">Stock Items</h2>
 
-        <button
-          onClick={() => {
-            setDrawer(true);
-          }}
-          className="bg-blue-600 text-white px-4 py-2 rounded"
-        >
-          + Create Item
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={fetchData}
+            // disabled={!loading}
+            className="px-4 py-2 rounded-lg bg-[#6F9932] text-white text-sm hover:bg-[#4D7519] disabled:opacity-50"
+          >
+            {loading ? "Refreshing..." : "Refresh"}
+          </button>
+          <button
+            onClick={() => {
+              setDrawer(true);
+            }}
+            className="bg-blue-600 text-white px-4 py-2 rounded"
+          >
+            + Create Item
+          </button>
+        </div>
       </div>
 
       {/* FILTERS */}
@@ -309,14 +302,12 @@ const StockItem = () => {
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="min-w-0">
                     <h3 className="font-semibold text-gray-900 break-words">
-                      {i.name} 
+                      {i.name}
                     </h3>
                     <p className="text-xs text-gray-500 mt-1">
                       {i.groupId?.name || "-"} / {i.categoryId?.name || "-"}
                     </p>
-                    <p className="text-md text-gray-900 mt-1">
-                     {i.unit}
-                    </p>
+                    <p className="text-md text-gray-900 mt-1">{i.unit}</p>
                   </div>
                   <span className="text-xs bg-gray-100 px-2 py-1 rounded shrink-0">
                     {i.code || "-"}

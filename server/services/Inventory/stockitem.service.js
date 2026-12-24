@@ -6,6 +6,7 @@ const {
     Stock_Group,
     Stock_Category,
     Stock,
+    Stock_Unit,
 } = require("../../models/stock.models");
 
 const {
@@ -29,6 +30,21 @@ const validateObjectId = (id, fieldName) => {
     if (!mongoose.Types.ObjectId.isValid(id)) {
         throw createError(`Invalid ${fieldName}.`);
     }
+};
+
+const validateAndGetUnit = async (unitId, session) => {
+    validateObjectId(unitId, "unit ID");
+
+    const unit = await Stock_Unit.findOne({
+        _id: unitId,
+        isActive: true,
+    }).session(session);
+
+    if (!unit) {
+        throw createError("Selected unit does not exist or is inactive.");
+    }
+
+    return unit;
 };
 
 const escapeRegex = (value) =>
@@ -113,62 +129,6 @@ const checkDuplicateItem = async ({
 };
 
 /**
- * Generates:
- * GROUP-CATEGORY-0001
- *
- * Sequence is maintained separately for each Group + Category.
- * Counter increment and Item creation run in the same transaction.
- */
-// const generateItemCode = async ({
-//     group,
-//     category,
-//     session,
-// }) => {
-//     const counterKey = `ITEM:${group._id}:${category._id}`;
-
-//     // Increment atomically.
-//     const counter = await Inventory_Counter.findOneAndUpdate(
-//         { key: counterKey },
-//         {
-//             $inc: { sequence: 1 },
-//             $setOnInsert: { key: counterKey },
-//         },
-//         {
-//             new: true,
-//             upsert: true,
-//             setDefaultsOnInsert: true,
-//             session,
-//         }
-//     );
-
-//     if (!counter || counter.sequence > 9999) {
-//         throw createError(
-//             "Item code sequence limit reached for this category."
-//         );
-//     }
-
-//     const code = [
-//         group.code.trim().toUpperCase(),
-//         category.code.trim().toUpperCase(),
-//         String(counter.sequence).padStart(4, "0"),
-//     ].join("-");
-
-//     // Protect against codes that may already exist from older records.
-//     const existingCode = await Item.exists({ code }).session(session);
-
-//     if (existingCode) {
-//         // Move the counter forward until an unused code is found.
-//         return generateItemCode({
-//             group,
-//             category,
-//             session,
-//         });
-//     }
-
-//     return code;
-// };
-
-/**
  * Creates pending configurations for active warehouses
  * in the user's business unit.
  *
@@ -230,7 +190,7 @@ const createWarehouseConfigurations = async ({
     );
 };
 
-const prepareItemData = (data, group) => {
+const prepareItemData = (data, group, selectedUnit = null) => {
     const itemType = data.itemType || "INVENTORY";
 
     if (!["INVENTORY", "SERVICE", "ASSET", "MATERIAL"].includes(itemType)) {
@@ -296,7 +256,8 @@ const prepareItemData = (data, group) => {
         groupId: data.groupId,
         categoryId: data.categoryId,
 
-        unit: data.unit?.trim(),
+        unitId: selectedUnit?._id || data.unitId || null,
+        unit: selectedUnit?.code || data.unit?.trim(),
         itemType,
         procurementMode,
 
@@ -376,7 +337,16 @@ const createStockItem = async (data, user) => {
                     session
                 );
 
-            const itemData = prepareItemData(data, group);
+            const selectedUnit = await validateAndGetUnit(
+                data.unitId,
+                session
+            );
+
+            const itemData = prepareItemData(
+                data,
+                group,
+                selectedUnit
+            );
 
             validateRequiredItemFields(itemData);
 
@@ -464,6 +434,10 @@ const getStockItems = async (filters = {}) => {
             "categoryId",
             "name code groupId"
         )
+        .populate(
+            "unitId",
+            "name code dimension isActive"
+        )
         .sort({ name: 1 })
         .lean();
 };
@@ -479,6 +453,10 @@ const getStockItemById = async (id) => {
         .populate(
             "categoryId",
             "name code groupId"
+        )
+        .populate(
+            "unitId",
+            "name code dimension isActive"
         );
 
     if (!item) {
@@ -518,7 +496,7 @@ const updateStockItem = async (id, data, user) => {
                 "description",
                 "groupId",
                 "categoryId",
-                "unit",
+                "unitId",
                 "itemType",
                 "procurementMode",
                 "gstRate",
@@ -587,7 +565,24 @@ const updateStockItem = async (id, data, user) => {
                 categoryId: nextCategoryId,
             };
 
-            const prepared = prepareItemData(mergedData, group);
+            let selectedUnit = null;
+
+            // Validate a newly selected unit.
+            // Existing legacy items without unitId remain supported.
+            if (mergedData.unitId) {
+                selectedUnit = await validateAndGetUnit(
+                    mergedData.unitId,
+                    session
+                );
+            } else if (updates.unitId !== undefined) {
+                throw createError("Please select a valid unit.");
+            }
+
+            const prepared = prepareItemData(
+                mergedData,
+                group,
+                selectedUnit
+            );
 
             const fieldsToSave = [
                 "image",
@@ -595,7 +590,7 @@ const updateStockItem = async (id, data, user) => {
                 "description",
                 "groupId",
                 "categoryId",
-                "unit",
+                "unitId",
                 "itemType",
                 "procurementMode",
                 "gstRate",
@@ -631,6 +626,11 @@ const updateStockItem = async (id, data, user) => {
                 if (wasSent || dependencyChanged) {
                     item[field] = prepared[field];
                 }
+            }
+
+            // Keep the legacy unit string synchronized with Unit Master.
+            if (updates.unitId !== undefined) {
+                item.unit = prepared.unit;
             }
 
             if (!item.name) {
