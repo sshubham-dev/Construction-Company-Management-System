@@ -58,7 +58,7 @@ const Stock_Group = require("./routes/stockGroup.routes");
 const Stock_Category = require("./routes/stockCategory.routes")
 const Stock_Transaction = require("./routes/stockTransaction.routes");
 const Stock_Item = require("./routes/stockitem.routes");
-const StockAudit = require("./routes/stockaudit.routes");
+// const StockAudit = require("./routes/stockaudit.routes");
 const RFQs = require("./routes/rfq.routes");
 const cron = require("node-cron");
 const PurchaseInv = require("./routes/purchaseInv.routes");
@@ -155,7 +155,7 @@ app.use("/api/v1/stock-group", Stock_Group);
 app.use("/api/v1/stock-category", Stock_Category);
 app.use("/api/v1/stock-item", Stock_Item);
 app.use("/api/v1/stock-transaction", Stock_Transaction);
-app.use("/api/v1/stock-audit", StockAudit);
+// app.use("/api/v1/stock-audit", StockAudit);
 app.use("/api/v1/stock", Stock);
 app.use("/api/v1/return", Return);
 app.use("/api/v1/lead", Lead);
