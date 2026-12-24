@@ -1,6 +1,8 @@
 const express = require("express");
 const dotenv = require("dotenv").config();
+const timing = require("./middlewares/timing.middleware");
 const app = express();
+app.use(timing);
 const cors = require("cors");
 const UserRouter = require("./routes/user.routes");
 const Site = require("./routes/site.routes");
@@ -43,7 +45,6 @@ const Blogs = require("./routes/blog.routes");
 const BusinessUnit = require("./routes/bu.routes");
 const Store = require("./routes/store.routes");
 const { Rates, Quotation, Packages } = require("./routes/quote.routes");
-const timing = require("./middlewares/timing.middleware");
 const MonthlyPerformance = require("./routes/monthlyperformance.routes");
 const GRN = require("./routes/grn.routes");
 const DN = require("./routes/dn.routes");
@@ -112,7 +113,7 @@ app.use(express.urlencoded({ limit: "10mb", extended: true }));
 app.use(cookieParser());
 app.use(express.static(buildpath));
 app.use(helmet());
-app.use(timing);
+
 // app.use(async (req, res, next) => {
 //   const start = process.hrtime.bigint();
 //   res.on('finish', () => {

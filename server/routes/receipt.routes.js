@@ -12,13 +12,13 @@ const { createReceipt,
 const { adminAuth, userAuth } = require('../middlewares/auth.middleware');
 
 
-Receipt.get('/', userAuth, getAllReceipts);
+Receipt.get('/', getAllReceipts);
 Receipt.post('/', userAuth, createReceipt);
 Receipt.put('/post/:id', userAuth, postReceipt);
 Receipt.put('/cancel/:id', userAuth, cancelReceipt);
 // Receipt.get('/next-voucher', generateReceiptNo);
-Receipt.get('/detail/:id', userAuth, getReceipt);
-Receipt.get('/:id', userAuth, getReceiptById);
+Receipt.get('/detail/:id', getReceipt);
+Receipt.get('/:id', getReceiptById);
 Receipt.put('/:id', userAuth, updateReceipt);
 Receipt.delete('/:id', userAuth, deleteReceipt);
 

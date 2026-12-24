@@ -14,7 +14,7 @@ const { userAuth } = require('../middlewares/auth.middleware');
 
 Bill.get('/', getBills);
 Bill.post('/', userAuth, createBill);
-Bill.get('/site/:id', userAuth, siteBill);
+Bill.get('/site/:id', siteBill);
 Bill.get('/draft/:id', getDraftBills);
 Bill.put('/save/:id', userAuth, saveBill);
 // Bill.post('/extra', userAuth, createBill);

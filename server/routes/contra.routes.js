@@ -17,18 +17,18 @@ const { adminAuth, userAuth } = require("../middlewares/auth.middleware");
 Contra.post("/", userAuth, createContra);
 
 // Get all Contra vouchers
-Contra.get("/", userAuth, getAllContra);
+Contra.get("/", getAllContra);
 
 // Get next voucher number
 Contra.put("/post/:id", userAuth, postContra);
 Contra.put("/cancel/:id", userAuth, cancelContra);
 
 // Get Contra voucher by voucherNo
-Contra.get("/detail/:id", userAuth, getContraDetailByID);
-Contra.get("/:id", userAuth, getContra);
+Contra.get("/detail/:id", getContraDetailByID);
+Contra.get("/:id", getContra);
 
 // Get Contra voucher by voucherNo
-Contra.get("/:voucherNo", userAuth, getContraByVoucher);
+Contra.get("/:voucherNo", getContraByVoucher);
 
 // Update Contra voucher
 Contra.put("/:id", userAuth, updateContra);

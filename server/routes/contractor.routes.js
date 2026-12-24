@@ -4,8 +4,8 @@ const { getContractors, getContractor, createContractor, updateContractor, delet
 const { userAuth } = require('../middlewares/auth.middleware');
 
 Contractor.route('/')
-    .get(userAuth, userAuth, getContractors)
-    .post(userAuth, userAuth, createContractor);
-Contractor.route('/:id').get(userAuth, getContractor).put(userAuth, updateContractor).delete(userAuth, deleteContractor);
+    .get(getContractors)
+    .post(userAuth, createContractor);
+Contractor.route('/:id').get( getContractor).put(updateContractor).delete(userAuth, deleteContractor);
 
 module.exports = Contractor;

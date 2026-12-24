@@ -32,7 +32,7 @@ Attendances.route("/")
   .get(userAuth, getAttendance)
   .post(userAuth, createAttendance);
 LabourAttendances.route("/")
-  .get(userAuth, getLabourAttendances)
+  .get( getLabourAttendances)
   .post(userAuth, createLabourAttendance);
 Leaves.route("/").get(userAuth, getLeave).post(userAuth, createLeave);
 
@@ -65,7 +65,7 @@ Attendances.get("/export-data/:id", async (req, res) => {
 });
 
 Attendances.route("/:id")
-  .get(userAuth, getAttendanceByUser)
+  .get( getAttendanceByUser)
   .put(userAuth, updateAttendance)
   .delete(userAuth, deleteAttendance);
 Leaves.route("/:id")

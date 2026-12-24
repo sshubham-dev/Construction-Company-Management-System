@@ -29,10 +29,10 @@ Stock.get("/dashboard/top-consumed", userAuth, getDashboardTopConsumed);
 Stock.get("/dashboard/recent-transactions", userAuth, getDashboardRecentTransactions);
 
 // Existing stock routes
-Stock.get("/", userAuth, getStocks);
-Stock.get("/summary", userAuth, getStockSummary);
-Stock.get("/store/:storeId", userAuth, getStoreStock);
-Stock.get("/item/:itemId", userAuth, getItemStock);
-Stock.get("/id/:id", userAuth, getStockById);
+Stock.get("/", getStocks);
+Stock.get("/summary", getStockSummary);
+Stock.get("/store/:storeId",  getStoreStock);
+Stock.get("/item/:itemId",  getItemStock);
+Stock.get("/id/:id", getStockById);
 
 module.exports = Stock;

@@ -27,9 +27,9 @@ const { adminAuth, userAuth } = require("../middlewares/auth.middleware");
 
 Stock_Item.post("/units", userAuth, createUnit);
 
-Stock_Item.get("/units", userAuth, getUnits);
+Stock_Item.get("/units", getUnits);
 
-Stock_Item.get("/units/:id", userAuth, getUnitById);
+Stock_Item.get("/units/:id", getUnitById);
 
 Stock_Item.put("/units/:id", userAuth, updateUnit);
 
@@ -42,9 +42,9 @@ Stock_Item.patch("/units/:id/deactivate", userAuth, deactivateUnit);
 
 Stock_Item.post("/", userAuth, createStockItem);
 
-Stock_Item.get("/", userAuth, getStockItems);
+Stock_Item.get("/", getStockItems);
 
-Stock_Item.get("/:id", userAuth, getStockItemById);
+Stock_Item.get("/:id", getStockItemById);
 
 Stock_Item.put("/:id", userAuth, updateStockItem);
 

@@ -22,9 +22,9 @@ CollectionRoute.post(
 );
 
 // list (accounts)
-CollectionRoute.get("/", userAuth, getCollections);
+CollectionRoute.get("/",  getCollections);
 
-CollectionRoute.get("/dashboard", userAuth, CollectionDashboard);
+CollectionRoute.get("/dashboard", CollectionDashboard);
 
 // approve
 CollectionRoute.put("/approve/:id", adminAuth, postCollection);
@@ -36,7 +36,7 @@ CollectionRoute.put("/reject/:id", adminAuth, rejectCollection);
 CollectionRoute.put("/cancel/:id", adminAuth, cancelCollection);
 
 // update & delete
-CollectionRoute.get("/:id", userAuth, getCollection);
+CollectionRoute.get("/:id", getCollection);
 CollectionRoute.put("/:id", upload.single("proofImage"), userAuth, updateCollection);
 CollectionRoute.delete("/:id", userAuth, deleteCollection);
 

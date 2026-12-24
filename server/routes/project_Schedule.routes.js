@@ -15,7 +15,7 @@ const {
 } = require('../controller/projectschedule.controller');
 const { adminAuth, userAuth } = require('../middlewares/auth.middleware');
 
-ProjectSchedule.get('/', userAuth, getProjectSchedules);
+ProjectSchedule.get('/', getProjectSchedules);
 ProjectSchedule.get('/monthly', userAuth, getMonthlyProjectSchedule);
 ProjectSchedule.get('/draft', userAuth, getDraftProjectSchedules);
 ProjectSchedule.post('/', userAuth, createProjectSchedule);

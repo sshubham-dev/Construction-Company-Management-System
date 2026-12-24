@@ -23,15 +23,15 @@ const {
 
 const { adminAuth, userAuth } = require("../middlewares/auth.middleware");
 
-Ledger.route("/").get(userAuth, getAll).post(userAuth, create);
+Ledger.route("/").get( getAll).post(userAuth, create);
 // Ledger.route("/map/:id").put(mapLedger);
 
-Group.route("/").get(userAuth,getGroups).post(userAuth,createGroup);
+Group.route("/").get(getGroups).post(userAuth,createGroup);
 
-CostCenter.route("/").get(userAuth,getCostCenters).post(userAuth,createCostCenter);
+CostCenter.route("/").get(getCostCenters).post(userAuth,createCostCenter);
 
 Group.route("/:id").get(getGroup).put(userAuth,updateGroup).delete(userAuth, deleteGroup)
-Ledger.route("/:id").get(userAuth, getOne).put(userAuth, update).delete(userAuth, remove);
+Ledger.route("/:id").get(getOne).put(userAuth, update).delete(userAuth, remove);
 CostCenter.route("/:id").put(userAuth,updateCostCenter).delete(userAuth,deleteCostCenter);
 
 module.exports = { Ledger, Group, CostCenter };

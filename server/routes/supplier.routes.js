@@ -9,7 +9,7 @@ const {
 } = require('../controller/supplier.controller.js');
 const { adminAuth, userAuth } = require('../middlewares/auth.middleware');
 
-Supplier.get('/', userAuth, getSuppliers);
+Supplier.get('/', getSuppliers);
 Supplier.post('/', userAuth, createSupplier);
 Supplier.route('/:id')
     .get(getSupplier)

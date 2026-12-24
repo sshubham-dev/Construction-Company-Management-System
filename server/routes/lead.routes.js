@@ -7,15 +7,15 @@ const { adminAuth, userAuth } = require('../middlewares/auth.middleware');
 Lead.post('/', createLead);
 
 // Get all leads
-Lead.get('/', userAuth, getAllLeads);
+Lead.get('/', getAllLeads);
 
 
 // Update a lead by ID
-Lead.put('/followup', userAuth, addFollowUp);
+Lead.put('/followup', addFollowUp);
 Lead.put('/status', userAuth, changeLeadStatus);
 
 // Get a lead by ID
-Lead.get('/:id', userAuth, getLeadById);
+Lead.get('/:id', getLeadById);
 
 Lead.put('/:id', userAuth, updateLead);
 

@@ -13,11 +13,11 @@ const { adminAuth, userAuth } = require('../middlewares/auth.middleware');
 
 // Journal Routes
 Journal.post('/', userAuth, createJournal);
-Journal.get('/', userAuth, getJournals);
+Journal.get('/',  getJournals);
 Journal.put('/post/:id', userAuth, postJournal);
 Journal.put('/cancel/:id', userAuth, cancelJournal);
-Journal.get('/detail/:id', userAuth, getJournal);
-Journal.get('/:id', userAuth, getJournalById);
+Journal.get('/detail/:id',  getJournal);
+Journal.get('/:id', getJournalById);
 Journal.put('/:id', userAuth, updateJournal);
 Journal.delete('/:id', userAuth, deleteJournal);
 // Journal.get("/next-voucher", getNextJournalNo);

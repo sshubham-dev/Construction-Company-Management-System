@@ -9,10 +9,10 @@ const Rates = express.Router();
 const Quotation = express.Router();
 const Packages = express.Router();
 
-Rates.get("/", userAuth, getRates);
+Rates.get("/",  getRates);
 Packages.get("/", getPackages);
-Quotation.get("/", userAuth, getAllQuotations);
-Rates.post("/", userAuth, createOrUpdateRate);
+Quotation.get("/", getAllQuotations);
+Rates.post("/", createOrUpdateRate);
 Quotation.post("/calculate", calculateQuote);
 Quotation.post("/", createQuotation);
 
